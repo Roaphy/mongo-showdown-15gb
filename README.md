@@ -1,92 +1,127 @@
 # mongo-showdown-15gb
 
-A stress test that looks like real application traffic on a large document
-dataset, built to compare **MongoDB Community Server** with **Percona Server for
-MongoDB** on one host.
+This repo answers one question for a DBA: **on the same hardware, with the same
+15 GB of documents, does Percona Server for MongoDB do the same work faster or
+slower than MongoDB Community Server?**
 
-Same documents, same indexes, same binary, same server settings, same core count.
-One engine at a time, from an empty data directory, with a reboot in between.
+The short answer, measured on one 4 vCPU host: **yes, on reports.** Both engines
+are equal on single-document reads and writes. Percona finishes one heavy
+report that Community cannot finish inside the client timeout, and that one
+report decides the whole ticket scenario.
+
+Everything here is repeatable: same documents, same indexes, same load
+generator, same server settings, one engine at a time, from an empty data
+directory, with a reboot in between.
 
 The sibling project for the SQL engines is
 [sql-showdown-15gb](https://github.com/Roaphy/sql-showdown-15gb).
 
 ---
 
-## What it covers
+## 1. The result in one table
 
-| System | Collection | Documents in the 15 GB set | Operations | What it stresses |
-|---|---|---|---|---|
-| Ticketing | `tickets` | 3.2M tickets with 4 embedded events each | open, agent queue, comment (`$push`), close, `$text` search, SLA report | embedded arrays, working set size, text index, day-group aggregation |
-| Payments | `payments`, `ledger` | 6.4M payments, 12.8M ledger rows | create with nested JSON, indexed path lookup, unindexed path scan, idempotent replay on a unique index, refund in a multi-document transaction, settlement report, `$unwind` of splits | nested documents, unique index, transactions on a replica set, money aggregation |
-| Logs | `logs` | 19.2M lines | `insertMany` of 50, recent errors, count by level, trace prefix search, retention delete | append-heavy writes, time index, regex on an index, large deletes |
-| Analytics | `orders`, `customers`, `products` | 12.8M orders, 1M customers, 200k products | order insert, `$lookup` star join, `$group` rollup, `$setWindowFields` rank | joins without a query planner to help, memory limits on blocking operators |
+Both engines ran with their own default settings. 16 workers, 60 s per scenario.
 
-`mixed` runs all four at once with production-like weights.
+| Scenario | MongoDB Community 8.0.38 | Percona Server for MongoDB 8.0.38-16 |
+|---|---:|---:|
+| ticket | 1.9 ops/s, 9 timeouts | **7.5 ops/s, 0 timeouts** |
+| payment | 0.7 ops/s | **1.1 ops/s** |
+| log | 0.4 ops/s | 0.5 ops/s |
+| analytics | 0.2 ops/s | 0.2 ops/s |
+| mixed | 0.3 ops/s | 0.3 ops/s |
+| **all five** | **0.7 ops/s, 35 timeouts** | **1.5 ops/s, 28 timeouts** |
 
-The committed set is 55.6M documents: 15.9 GB of document data and 17 GB of
-JSONL, which the default snappy compression stores in 8.9 GB including indexes.
+A timeout means the operation ran longer than the 120 s client limit. The server
+keeps working after the client gives up, so a timeout is a report that is too
+slow for a request path, not a crash.
 
-Two operations exist to be compared, not to be fast:
+Full tables, per operation and per percentile: [RESULTS.md](RESULTS.md).
 
-- `payment_lookup_indexed` uses `method.card.network`, which has an index.
-- `payment_path_scan` uses `$expr` on `amount`, which has **no** index. The gap
-  between the two is the real cost of an unplanned query on your dataset.
+## 2. How to decide with these numbers
 
----
+**Pick Percona if** your workload has heavy reports over millions of documents,
+and you saw something like `ticket_sla_report` here: a group-by over an embedded
+array with a range filter. On this host it takes 54 s on Percona and more than
+120 s on Community.
 
-## Results so far
+**Do not pick either engine for the fast path.** `ticket_open` 4 ms,
+`ticket_comment` 5-6 ms, `payment_create_json` 7 ms, `payment_lookup_indexed`
+3 ms. The engines do not differ there. Do not move a whole platform for 1 ms.
 
-Both engines are measured at their defaults. The full tables are in
-[RESULTS.md](RESULTS.md), built from `reports/<engine>/` by
-`scripts/compare.py`.
+**Check your cache size before you blame the engine.** The same Percona binary,
+same data, same workers, only `cacheSizeGB` changed from 3.25 GB to 1 GB: the
+ticket scenario fell from 7.5 to 2.6 ops/s and the report timed out again. On a
+small host the cache size moves the result more than the product name.
 
-| Engine | Version | Run |
+**Do not size a server from these ops/s numbers.** Every scenario here is
+dominated by one blocking report, so the number is "how many reports this host
+can finish", not "how many users this server can serve".
+
+## 3. What was tested
+
+| Item | Value |
+|---|---|
+| Host | one VM, Rocky Linux 9.9, 4 vCPU, 7.5 GB RAM, one disk |
+| Engines | MongoDB Community 8.0.38 and Percona Server for MongoDB 8.0.38-16, both official builds, same 8.0 line |
+| Settings | `mongod.conf` with no performance setting; default WiredTiger cache 3.25 GB on both; single-node replica set `rs0`; default write concern `majority` |
+| Data | 55.6M documents: 15.9 GB of document data (17 GB of JSONL), 8.9 GB on disk after default snappy compression plus indexes |
+| Load | generated in 11 min, imported in 65-70 min, indexes in 25 min, per engine |
+| Run | 16 workers, 60 s per scenario, 5 scenarios, one fresh load and one reboot per engine |
+
+The five scenarios look like application traffic, not like a benchmark:
+
+| Scenario | Documents | What it does |
 |---|---|---|
-| MongoDB Community Server | 8.0.38 | **done**: 0.7 ops/s overall, 35 client timeouts |
-| Percona Server for MongoDB | 8.0.38-16 | **done**: 1.5 ops/s overall, 28 client timeouts |
-| Percona Server for MongoDB, `cacheSizeGB: 1` | 8.0.38-16 | **done**: 0.6 ops/s, the cache test |
+| ticket | 3.2M tickets with 4 embedded events | open, agent queue, comment (`$push`), close, `$text` search, SLA report |
+| payment | 6.4M payments, 12.8M ledger rows | insert with nested JSON, indexed lookup, unindexed scan, idempotent replay, refund in a transaction, settlement report, `$unwind` of splits |
+| log | 19.2M lines | `insertMany` of 50, recent errors, count by level, trace prefix search, retention delete |
+| analytics | 12.8M orders, 1M customers, 200k products | order insert, `$lookup` join, `$group` rollup, `$setWindowFields` rank |
+| mixed | all of the above | production-like weights |
 
-The head line: point reads and writes stay at 3-7 ms on both engines. The score
-is set by six blocking operations (the SLA report, the split `$unwind`, the log
-level count, the `$lookup` join, the `$setWindowFields` rank). Percona finishes
-the SLA report in 54 s where Community passes the 120 s client timeout, so the
-ticket scenario runs at 7.5 ops/s against 1.9. The same Percona binary with a
-1 GB cache falls back to 2.6 ops/s: the cache size moves the result more than
-the engine name.
+Two operations exist to be compared, not to be fast: `payment_lookup_indexed`
+uses an indexed path, `payment_path_scan` uses a filter with no index. The gap
+between them is the real cost of an unplanned query on your data.
 
-The version pairing rule from the SQL project carries over: compare the **same
-8.0 line** on both sides. Percona also ships 8.3, which has no matching
-community build in this project yet.
+## 4. Read the result honestly
 
-Server settings are a separate page: [PARAMETERS.md](PARAMETERS.md) lists the
-defaults of both builds from their own `--help` and the manual, and the sweep
-that tested each candidate.
+- **One run per engine.** The SQL project measured a 30% spread between two runs
+  of the same config on this host. The ticket gap here is 4x, far above that, so
+  the direction is safe. A 10% difference would not be.
+- **The parameter sweep found nothing to tune.** The same config twice differed
+  by 75% on ticket, so no storage setting in that test is recommended. The page
+  that lists the defaults of both builds is [PARAMETERS.md](PARAMETERS.md).
+- **This is one workload on one host.** It does not measure replication, elections,
+  backup time, index build time or memory footprint at scale.
 
----
+## 5. Check it on your own host
 
-## Quick start
-
-On a lab host only. See [DBA-GUIDE.md](DBA-GUIDE.md) for the full path and the
-time budget.
+You will get a number you can defend only on your own hardware and your own
+data shape. The short path:
 
 ```bash
-# 1. build
+# 1. build the tools
 go build -o mongostress ./cmd/mongostress
 go build -o mongoseed   ./cmd/mongoseed
 
-# 2. documents (about 15 GB, plain JSONL)
+# 2. generate about 17 GB of JSON documents
 ./mongoseed -dir /var/tmp/jsonl
 
-# 3. install one engine, start it as a single-node replica set, then load
+# 3. install one engine as a single-node replica set and load the data
 ./scripts/install-mongo.sh mongodb-community /path/to/mongodb-linux-x86_64.tgz
 ./scripts/load-data.sh /var/tmp/jsonl
 
-# 4. run every scenario and keep the numbers
+# 4. run every scenario
 ./scripts/engine-test.sh mongodb-community 16 60
 
-# 5. compare the engines
+# 5. repeat with the other engine, then put the numbers side by side
 python3 scripts/compare.py
 ```
+
+Then read two things first: the errors, and the slowest `p50`. A high ops/s
+number with timeouts on a report means the report is failing, not that the
+server is fast.
+
+Full runbook, time budget and the traps that cost time: [DBA-GUIDE.md](DBA-GUIDE.md).
 
 ### Flags
 
@@ -108,31 +143,25 @@ mongodb 8.0.38   database stressdb
 scenario ticketing   workers 16   duration 1m0s
 
               operation  count  errors  ops/s        p50        p95         p99
-            ticket_open    258       0    4.1    13.90ms   204.48ms    351.19ms
+            ticket_open    128       0    1.5      3.9ms     18.3ms     43.1ms
  ticket_agent_queue    ...
+ ticket_sla_report     23       0    0.3   53555ms   54331ms   54336ms
 
-total 1325 operations in 63.4s = 20.9 ops/s, 0 errors
+total 641 operations in 85.9s = 7.5 ops/s, 0 errors
 ```
 
 Every scenario writes the same fields, so `scripts/compare.py` can put the
-engines side by side.
+engines side by side in `RESULTS.md`.
 
----
-
-## Fair comparison rules
+## 6. Fair comparison rules
 
 1. Same host, same cores, same memory, same `mongod.conf` values.
-2. Same JSONL files, loaded with the same script, into an **empty data
-   directory**.
+2. Same JSONL files, loaded with the same script, into an **empty data directory**.
 3. Same `mongostress` binary, same worker count, same duration.
-4. Restart (or reboot) between engines, so page cache and the WiredTiger cache
-   start cold.
-5. One change at a time, and three runs per config if the difference is small:
-   the SQL project measured a 30% spread between two runs of the same config.
+4. Reboot between engines, so the page cache and the WiredTiger cache start cold.
+5. One change at a time. Repeat a config before you believe a small difference.
 
----
-
-## Layout
+## 7. Layout
 
 ```
 cmd/mongostress/     load generator CLI
@@ -140,15 +169,23 @@ cmd/mongoseed/       document generator (JSONL)
 internal/bench/      worker pool, latency histogram, result type
 internal/workload/   one function per scenario
 scripts/             install, load, battery, compare, parameter sweep
-config/              mongod.conf files for the engine comparison and sweeps
-reports/             one folder per engine
+config/              mongod.conf files for the sweeps
+reports/             one folder per engine, one per parameter config
 ```
 
-## Safety
+| Page | What it holds |
+|---|---|
+| [RESULTS.md](RESULTS.md) | every number, per scenario and per operation |
+| [PARAMETERS.md](PARAMETERS.md) | defaults of both builds, with the manual page for each, and what the sweep measured |
+| [DBA-GUIDE.md](DBA-GUIDE.md) | the runbook: install, load, run, read, and the mistakes that waste a day |
+
+## 8. Safety
 
 - It only touches the `stressdb` database.
-- The load is real: 15 GB of inserts, deletes and aggregations.
-- Do not point `-uri` at a production deployment.
+- The load is real: millions of inserts, large deletes and full scans.
+- Never point `-uri` at a production deployment.
+- `install-mongo.sh` wipes `/var/lib/mongo` before it starts a server. Run it on a
+  lab host only.
 
 ## License
 
