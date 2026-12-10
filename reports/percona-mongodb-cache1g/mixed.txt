@@ -1,0 +1,37 @@
+mongodb 8.0.38-16   database stressdb
+scenario mixed   workers 16   duration 1m0s
+
+                  operation  count  errors  ops/s          p50          p95          p99max
+                ticket_open      3       0    0.0       9.18ms      11.14ms      11.14ms11.14ms
+         ticket_agent_queue      1       0    0.0     220.94ms     220.94ms     220.94ms220.94ms
+             ticket_comment      3       0    0.0      65.61ms     121.47ms     121.47ms121.47ms
+               ticket_close      2       0    0.0     155.69ms     155.69ms     155.69ms155.69ms
+         ticket_text_search      3       0    0.0      32.39ms     196.83ms     196.83ms196.83ms
+          ticket_sla_report      0       0    0.0       0.00ms       0.00ms       0.00ms0.00ms
+        payment_create_json      3       0    0.0      22.91ms     104.45ms     104.45ms104.45ms
+     payment_lookup_indexed      1       0    0.0       9.39ms       9.39ms       9.39ms9.39ms
+          payment_path_scan      3       0    0.0       2.33ms      45.75ms      45.75ms45.75ms
+  payment_idempotent_replay      6       0    0.0      41.53ms     155.74ms     155.74ms155.74ms
+          payment_refund_tx      3       0    0.0      32.49ms      36.13ms      36.13ms36.13ms
+  payment_settlement_report      1       0    0.0   36359.57ms   36359.57ms   36359.57ms36359.57ms
+      payment_splits_unwind      3       3    0.0  120001.27ms  120002.25ms  120002.25ms120002.25ms
+        log_insert_batch_50      1       0    0.0     267.24ms     267.24ms     267.24ms267.24ms
+          log_recent_errors      3       0    0.0      28.14ms     146.42ms     146.42ms146.42ms
+     log_count_by_level_day      2       2    0.0  120001.98ms  120001.98ms  120001.98ms120001.98ms
+           log_trace_prefix      2       0    0.0      31.73ms      31.73ms      31.73ms31.73ms
+       log_retention_delete      2       0    0.0   16934.52ms   16934.52ms   16934.52ms16934.52ms
+               order_insert      3       0    0.0      41.56ms      56.54ms      56.54ms56.54ms
+     order_star_join_report      0       0    0.0       0.00ms       0.00ms       0.00ms0.00ms
+        order_rollup_report      1       1    0.0  120000.55ms  120000.55ms  120000.55ms120000.55ms
+          order_window_rank      2       1    0.0  120000.53ms  120000.53ms  120000.53ms120000.53ms
+
+total 48 operations in 143.0s = 0.3 ops/s, 7 errors
+  error x1: connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45892-
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45796->
+  error x1: connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45852-
+  error x1: connection(127.0.0.1:27017[-14]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45862-
+  error x1: connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45772->
+  error x1: connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45876-
+  error x1: connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45896-
+
+wrote reports/percona-mongodb/mixed.json

@@ -1,0 +1,22 @@
+mongodb 8.0.38-16   database stressdb
+scenario logs   workers 16   duration 1m0s
+
+               operation  count  errors  ops/s          p50          p95          p99max
+     log_insert_batch_50     17       0    0.1      83.54ms     248.47ms     248.47ms248.47ms
+       log_recent_errors     23       0    0.2      48.83ms     161.91ms     345.05ms345.05ms
+  log_count_by_level_day      9       9    0.1  120000.79ms  120001.35ms  120001.35ms120001.35ms
+        log_trace_prefix     14       0    0.1      84.47ms     428.89ms     428.89ms428.89ms
+    log_retention_delete      7       0    0.0   19323.63ms   19435.80ms   19435.80ms19435.80ms
+
+total 70 operations in 142.0s = 0.5 ops/s, 9 errors
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55480->
+  error x1: connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55458->
+  error x1: connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55548-
+  error x1: connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55504-
+  error x1: connection(127.0.0.1:27017[-3]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55434->
+  error x1: connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55546-
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55474->
+  error x1: connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55528-
+  error x1: connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55570-
+
+wrote reports/percona-mongodb/log.json

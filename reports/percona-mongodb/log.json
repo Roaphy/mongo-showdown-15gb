@@ -1,0 +1,71 @@
+{
+  "scenario": "logs",
+  "workers": 16,
+  "duration_seconds": 141.987037639,
+  "total_ops": 70,
+  "total_errors": 9,
+  "ops_per_second": 0.4930027498564622,
+  "ops": [
+    {
+      "name": "log_insert_batch_50",
+      "count": 17,
+      "errors": 0,
+      "ops_per_second": 0.11972923925085512,
+      "p50_ms": 83.544,
+      "p95_ms": 248.471,
+      "p99_ms": 248.471,
+      "max_ms": 248.471
+    },
+    {
+      "name": "log_recent_errors",
+      "count": 23,
+      "errors": 0,
+      "ops_per_second": 0.16198661780998044,
+      "p50_ms": 48.827,
+      "p95_ms": 161.909,
+      "p99_ms": 345.051,
+      "max_ms": 345.051
+    },
+    {
+      "name": "log_count_by_level_day",
+      "count": 9,
+      "errors": 9,
+      "ops_per_second": 0.063386067838688,
+      "p50_ms": 120000.789,
+      "p95_ms": 120001.346,
+      "p99_ms": 120001.346,
+      "max_ms": 120001.346
+    },
+    {
+      "name": "log_trace_prefix",
+      "count": 14,
+      "errors": 0,
+      "ops_per_second": 0.09860054997129244,
+      "p50_ms": 84.472,
+      "p95_ms": 428.889,
+      "p99_ms": 428.889,
+      "max_ms": 428.889
+    },
+    {
+      "name": "log_retention_delete",
+      "count": 7,
+      "errors": 0,
+      "ops_per_second": 0.04930027498564622,
+      "p50_ms": 19323.628,
+      "p95_ms": 19435.804,
+      "p99_ms": 19435.804,
+      "max_ms": 19435.804
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55504-": 1,
+    "connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55528-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55546-": 1,
+    "connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55548-": 1,
+    "connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55570-": 1,
+    "connection(127.0.0.1:27017[-3]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55434-\u003e": 1,
+    "connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55458-\u003e": 1,
+    "connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55474-\u003e": 1,
+    "connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:55480-\u003e": 1
+  }
+}

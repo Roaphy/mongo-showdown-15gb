@@ -1,0 +1,15 @@
+Thu Dec 10 11:08:19 AM UTC 2026
+
+workers 8, 40s per scenario, op timeout 60s
+
+overlay:
+  # Collection block compression snappy (default) -> zstd. Smaller files,
+  # more CPU on every page write and read.
+  storage:
+    dbPath: /var/lib/mongo
+    wiredTiger:
+      collectionConfig:
+        blockCompressor: zstd
+
+version 8.0.38-16
+cache_gb 3.25

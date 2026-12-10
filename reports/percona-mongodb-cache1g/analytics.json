@@ -1,0 +1,55 @@
+{
+  "scenario": "analytics",
+  "workers": 16,
+  "duration_seconds": 120.054510897,
+  "total_ops": 14,
+  "total_errors": 3,
+  "ops_per_second": 0.1166136940244687,
+  "ops": [
+    {
+      "name": "order_insert",
+      "count": 7,
+      "errors": 0,
+      "ops_per_second": 0.05830684701223435,
+      "p50_ms": 52.88,
+      "p95_ms": 74.586,
+      "p99_ms": 74.586,
+      "max_ms": 74.586
+    },
+    {
+      "name": "order_star_join_report",
+      "count": 3,
+      "errors": 3,
+      "ops_per_second": 0.024988648719529005,
+      "p50_ms": 120000.72,
+      "p95_ms": 120000.76,
+      "p99_ms": 120000.76,
+      "max_ms": 120000.76
+    },
+    {
+      "name": "order_rollup_report",
+      "count": 0,
+      "errors": 0,
+      "ops_per_second": 0,
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "max_ms": 0
+    },
+    {
+      "name": "order_window_rank",
+      "count": 4,
+      "errors": 0,
+      "ops_per_second": 0.03331819829270534,
+      "p50_ms": 114059.425,
+      "p95_ms": 114253.727,
+      "p99_ms": 114253.727,
+      "max_ms": 114253.727
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-12]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54886-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54906-": 1,
+    "connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54830-\u003e": 1
+  }
+}

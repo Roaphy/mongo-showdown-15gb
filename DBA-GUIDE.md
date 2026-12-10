@@ -34,8 +34,24 @@ machine blocks some package repositories.
 
 ```bash
 ./scripts/install-mongo.sh mongodb-community /root/mongodb-linux-x86_64-rhel93-8.0.38.tgz
-./scripts/install-mongo.sh percona-mongodb   /root/percona-server-mongodb-8.0.38-16-x86_64.ol9.tar.gz
+./scripts/install-mongo.sh percona-mongodb   /root/percona-mongodb-8.0.38-16.tar.gz
 ```
+
+The Percona tarball on `downloads.percona.com` was blocked by the antivirus on
+the Windows host that this VM runs on (`HTTP 499`, a Kaspersky block page). The
+same build is on Percona's yum repository and that download worked. Unpack the
+RPM instead of installing it, so no dependency can change the host:
+
+```bash
+curl -k -O https://repo.percona.com/psmdb-80/yum/release/9/RPMS/x86_64/\
+percona-server-mongodb-server-8.0.38-16.el9.x86_64.rpm
+mkdir psmdb-root && cd psmdb-root && rpm2cpio ../percona-server-mongodb-server-8.0.38-16.el9.x86_64.rpm | cpio -idm
+cd .. && mkdir -p percona-mongodb/bin && cp psmdb-root/usr/bin/mongod percona-mongodb/bin/
+tar -czf percona-mongodb-8.0.38-16.tar.gz percona-mongodb
+```
+
+The archive must hold `percona-mongodb/bin/mongod`: the install script strips
+one path component.
 
 The script stops the old server, wipes `/var/lib/mongo`, unpacks the tarball into
 `/usr/local/<name>`, writes `/etc/mongod.conf`, installs a systemd unit, starts
@@ -143,14 +159,24 @@ changes during a run. Always start an engine from a fresh load.
 
 ## 8. Parameter sweep
 
-The SQL project has `scripts/param-sweep.sh` and a page of official defaults. The
-same is planned here for `mongod.conf`: WiredTiger cache size, journal settings,
-checkpoint interval, eviction triggers, read/write concern defaults.
+`PARAMETERS.md` lists the defaults of this build, the source for each one, and
+what the sweep measured. The sweep itself:
 
-**Not written yet on purpose.** Every default has to be read from the official
-MongoDB manual and from the binary of the exact build (`mongod --help`) before a
-parameter goes on that page. Publishing a value that already is the default, or
-one that belongs to a different version, is worse than having no page.
+```bash
+ENGINE_DIR=config/params/percona-mongodb WORKERS=8 SECS=40 OPTO=60s \
+    ./scripts/param-sweep.sh
+python3 scripts/param-compare.py percona-mongodb
+```
+
+`param-sweep.sh` writes `base.conf` plus one overlay to `/etc/mongod.conf`,
+restarts `mongod`, records the live cache size, runs `ticket` and `log` at 8
+workers for 40 s, and puts the original file back at the end. One folder per
+config lands in `reports/params/<engine>/`. A folder that already has
+`summary.txt` is skipped, so a broken sweep can be continued.
+
+The overlay only replaces the sections it defines: the script drops the same
+top-level section from the base file, because YAML does not allow the same key
+twice.
 
 ## 9. Checklist
 

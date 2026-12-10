@@ -1,0 +1,17 @@
+mongodb 8.0.38-16   database stressdb
+scenario ticketing   workers 8   duration 40s
+
+           operation  count  errors  ops/s         p50         p95         p99max
+         ticket_open     20       0    0.3      3.23ms     40.46ms     40.46ms40.46ms
+  ticket_agent_queue     18       0    0.3     62.22ms    150.32ms    150.32ms150.32ms
+      ticket_comment     23       0    0.4      5.10ms     21.33ms     23.76ms23.76ms
+        ticket_close     15       0    0.2     17.54ms     86.64ms     86.64ms86.64ms
+  ticket_text_search     13       0    0.2     20.80ms     53.03ms     53.03ms53.03ms
+   ticket_sla_report      3       3    0.0  60000.64ms  60001.06ms  60001.06ms60001.06ms
+
+total 92 operations in 60.9s = 1.5 ops/s, 3 errors
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34544->
+  error x1: connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34520->
+  error x1: connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34562-
+
+wrote reports/params/percona-mongodb/05-repeat/ticket.json

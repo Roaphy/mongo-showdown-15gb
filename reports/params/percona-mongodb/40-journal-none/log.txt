@@ -1,0 +1,13 @@
+mongodb 8.0.38-16   database stressdb
+scenario logs   workers 8   duration 40s
+
+               operation  count  errors  ops/s         p50         p95         p99max
+     log_insert_batch_50     13       0    0.3     71.88ms     88.18ms     88.18ms88.18ms
+       log_recent_errors     12       0    0.2      2.03ms     19.87ms     19.87ms19.87ms
+  log_count_by_level_day      3       0    0.1  43049.60ms  48882.69ms  48882.69ms48882.69ms
+        log_trace_prefix      9       0    0.2      5.38ms     25.95ms     25.95ms25.95ms
+    log_retention_delete      5       0    0.1   5608.57ms   5808.49ms   5808.49ms5808.49ms
+
+total 42 operations in 48.9s = 0.9 ops/s, 0 errors
+
+wrote reports/params/percona-mongodb/40-journal-none/log.json

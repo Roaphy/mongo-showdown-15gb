@@ -1,0 +1,60 @@
+{
+  "scenario": "analytics",
+  "workers": 16,
+  "duration_seconds": 120.109064005,
+  "total_ops": 21,
+  "total_errors": 8,
+  "ops_per_second": 0.1748410927515495,
+  "ops": [
+    {
+      "name": "order_insert",
+      "count": 12,
+      "errors": 0,
+      "ops_per_second": 0.0999091958580283,
+      "p50_ms": 42.689,
+      "p95_ms": 106.817,
+      "p99_ms": 106.817,
+      "max_ms": 106.817
+    },
+    {
+      "name": "order_star_join_report",
+      "count": 5,
+      "errors": 5,
+      "ops_per_second": 0.04162883160751179,
+      "p50_ms": 120000.758,
+      "p95_ms": 120000.822,
+      "p99_ms": 120000.822,
+      "max_ms": 120000.822
+    },
+    {
+      "name": "order_rollup_report",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.008325766321502358,
+      "p50_ms": 72852.342,
+      "p95_ms": 72852.342,
+      "p99_ms": 72852.342,
+      "max_ms": 72852.342
+    },
+    {
+      "name": "order_window_rank",
+      "count": 3,
+      "errors": 3,
+      "ops_per_second": 0.024977298964507073,
+      "p50_ms": 120000.801,
+      "p95_ms": 120001.001,
+      "p99_ms": 120001.001,
+      "max_ms": 120001.001
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-12]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59948-": 1,
+    "connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59958-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59980-": 1,
+    "connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59984-": 1,
+    "connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59998-": 1,
+    "connection(127.0.0.1:27017[-19]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:60014-": 1,
+    "connection(127.0.0.1:27017[-3]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59866-\u003e": 1,
+    "connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:59898-\u003e": 1
+  }
+}

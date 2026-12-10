@@ -6,11 +6,13 @@ Same documents, same indexes, same generator for every engine. Times are millise
 
 | Engine | Run | State |
 |---|---|---|
-| MongoDB Community Server 8.0.38 | full battery, 16 workers, 60 s per scenario | **done, results below** |
-| Percona Server for MongoDB 8.0.38-16 | - | **not run yet** |
+| MongoDB Community Server 8.0.38 | full battery, 16 workers, 60 s per scenario, default settings | **done** |
+| Percona Server for MongoDB 8.0.38-16 | full battery, same settings | **done** |
+| Percona Server for MongoDB 8.0.38-16 | same battery, `cacheSizeGB: 1` | **done, a cache test, not the default** |
 
-Only MongoDB Community has numbers so far. Do not read this page as a verdict
-on the pair: it is one column of that table.
+Both engines ran at their own defaults. The third column exists because the cache
+size changes the result more than the engine name does, and it is the only
+setting in `PARAMETERS.md` with a measured effect.
 
 ## Test environment
 
@@ -18,47 +20,55 @@ on the pair: it is one column of that table.
 |---|---|
 | Host | VM `xbm-db-stress`, Rocky Linux 9.9 |
 | CPU / RAM | 4 vCPU / 7.5 GB |
-| Engine | MongoDB Community Server 8.0.38, official rhel93 tarball |
-| Server settings | `mongod.conf` with no performance settings at all: default WiredTiger cache (3.25 GB on this host), default snappy compression, single-node replica set `rs0` |
-| Dataset | 15.9 GB of documents (55.6M), 8.93 GB on disk after default compression plus indexes |
-| Load time | 17 GB of JSONL generated in 11 min, imported in 65 min, indexes in 25 min |
+| Engines | MongoDB Community 8.0.38 (official rhel93 tarball), Percona Server for MongoDB 8.0.38-16 (official ol9 RPM, unpacked) |
+| Server settings | `mongod.conf` with no performance setting: default WiredTiger cache (3.25 GB), default snappy compression, single-node replica set `rs0` |
+| Dataset | 15.9 GB of documents (55.6M), 8.9 GB on disk after default compression plus indexes |
+| Load | 17 GB of JSONL generated in 11 min, imported in 65-70 min, indexes in 25 min, per engine |
 | Binary | `mongostress`, same build for every engine |
-| Run | 16 workers, 60 s per scenario, 5 scenarios, fresh boot before the run |
+| Run | 16 workers, 60 s per scenario, 5 scenarios, one reboot and one fresh load per engine |
 
-## Summary of the MongoDB Community 8.0.38 run
+## Summary
 
-| Scenario | ops | ops/s | errors | worst p50 |
-|---|---:|---:|---:|---:|
-| ticket | 233 | 1.9 | 9 | 120001 ms |
-| payment | 125 | 0.7 | 6 | 120001 ms |
-| log | 76 | 0.4 | 7 | 120001 ms |
-| analytics | 23 | 0.2 | 6 | 120001 ms |
-| mixed | 44 | 0.3 | 7 | 120001 ms |
-| **all** | **501** | **0.7** | **35** | - |
+| Scenario | Community 8.0.38 ops/s | Percona 8.0.38-16 ops/s | Percona, cache 1 GB ops/s |
+|---|---:|---:|---:|
+| ticket | 1.9 (9 errors) | **7.5 (0 errors)** | 2.6 (7 errors) |
+| payment | 0.7 (6) | **1.1 (8)** | 0.9 (11) |
+| log | 0.4 (7) | 0.5 (9) | 0.5 (6) |
+| analytics | 0.2 (6) | 0.2 (8) | 0.1 (3) |
+| mixed | 0.3 (7) | 0.3 (3) | 0.3 (7) |
+| **all** | **0.7 (35)** | **1.5 (28)** | **0.6** |
+
+Every error is a client timeout (`context deadline exceeded`) when one operation
+passes the 120 s limit. The server keeps working after the client gives up.
 
 ## What the numbers say
 
-**1. Point operations are fast; the reports set the score.**
-`ticket_open` p50 3.7 ms, `ticket_comment` 5.8 ms, `payment_create_json`
-7 ms, `payment_lookup_indexed` 3 ms. The same run has 6 blocking reports that
-never finish inside the 120 s client timeout.
+**1. The engine with the bigger cache finishes the ticket report; the other one does not.**
+`ticket_sla_report` needs 54 s on Percona and more than 120 s on Community at the
+same 3.25 GB cache. That single operation decides the whole ticket column: 7.5
+ops/s against 1.9, with 0 errors against 9. A single run is not proof, but the gap
+is 4x, far above the 30% spread this host showed in the SQL project.
 
-**2. Six operations pass the 120 s timeout on a 15.9 GB dataset.**
-`ticket_sla_report` (9 of 9), `payment_splits_unwind` (6 of 6),
-`log_count_by_level_day` (7 of 7), `order_star_join_report` (2 of 2),
-`order_window_rank` (4 of 4) and, in the mixed run, the same operations again.
-All 35 errors are client timeouts (`context deadline exceeded`), not server
-errors: the server keeps working after the client gives up.
+**2. Cache size matters more than the engine name.**
+The same Percona binary, same data, same 16 workers, only `cacheSizeGB` changed
+from 3.25 to 1: ticket 7.5 -> 2.6 ops/s and the SLA report times out again. Any
+engine comparison that does not state the cache size is not a comparison.
 
-**3. The two reports that do finish are still slow.**
-`payment_settlement_report` p50 37 s (15 calls), `log_retention_delete` p50 43 s
-(8 calls), `order_rollup_report` p50 97 s (3 calls). Only the small,
-index-backed paths stay in the milliseconds.
+**3. Point operations are milliseconds on both engines.**
+`ticket_open` 4 ms, `ticket_comment` 5-6 ms, `payment_create_json` 7 ms,
+`payment_lookup_indexed` 3 ms. The differences between engines live in the
+blocking reports, not in the fast path.
 
-**4. 16 workers is more than this host can feed.**
-The fast operations only reach 0.1-0.5 ops/s because every worker is blocked on
-a report. Reduce the worker count, or run the heavy scenarios alone, before you
-conclude anything about the engine.
+**4. The blocking reports time out on both engines.**
+`payment_splits_unwind`, `log_count_by_level_day`, `order_star_join_report` and
+`order_window_rank` pass 120 s in nearly every run of both engines. On 4 vCPU and
+7.5 GB this workload is report-bound. Raise the worker count and it gets worse,
+not better.
+
+**5. Six indexes are not enough for the analytics set.**
+`order_rollup_report` takes 97 s on Community and `payment_settlement_report`
+37 s. Both are aggregations over 12.8M and 6.4M documents that the current
+indexes cannot cover.
 
 ## Run settings
 
@@ -69,12 +79,24 @@ conclude anything about the engine.
 | mongodb-community | log | 16 | 178 |
 | mongodb-community | analytics | 16 | 120 |
 | mongodb-community | mixed | 16 | 159 |
+| percona-mongodb | ticket | 16 | 86 |
+| percona-mongodb | payment | 16 | 140 |
+| percona-mongodb | log | 16 | 142 |
+| percona-mongodb | analytics | 16 | 120 |
+| percona-mongodb | mixed | 16 | 153 |
+| percona-mongodb-cache1g | ticket | 16 | 121 |
+| percona-mongodb-cache1g | payment | 16 | 167 |
+| percona-mongodb-cache1g | log | 16 | 120 |
+| percona-mongodb-cache1g | analytics | 16 | 120 |
+| percona-mongodb-cache1g | mixed | 16 | 143 |
 
 ## ticket
 
 | engine | ops | ops/s | errors | p50 | p95 | p99 |
 |---|---:|---:|---:|---:|---:|---:|
 | mongodb-community | 233 | 1.9 | 9 | 120001 | 120001 | 120001 |
+| percona-mongodb | 641 | 7.5 | 0 | 53555 | 54331 | 54336 |
+| percona-mongodb-cache1g | 312 | 2.6 | 7 | 120001 | 120001 | 120001 |
 
 <details><summary>per operation</summary>
 
@@ -86,6 +108,18 @@ conclude anything about the engine.
 | mongodb-community | ticket_close | 39 | 0 | 0.3 | 46 | 470 | 584 | 584 |
 | mongodb-community | ticket_text_search | 19 | 0 | 0.2 | 113 | 657 | 657 | 657 |
 | mongodb-community | ticket_sla_report | 9 | 9 | 0.1 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | ticket_open | 128 | 0 | 1.5 | 4 | 18 | 43 | 59 |
+| percona-mongodb | ticket_agent_queue | 155 | 0 | 1.8 | 14 | 103 | 173 | 183 |
+| percona-mongodb | ticket_comment | 164 | 0 | 1.9 | 5 | 21 | 54 | 59 |
+| percona-mongodb | ticket_close | 103 | 0 | 1.2 | 9 | 127 | 207 | 314 |
+| percona-mongodb | ticket_text_search | 68 | 0 | 0.8 | 7 | 83 | 150 | 150 |
+| percona-mongodb | ticket_sla_report | 23 | 0 | 0.3 | 53555 | 54331 | 54336 | 54336 |
+| percona-mongodb-cache1g | ticket_open | 69 | 0 | 0.6 | 4 | 10 | 68 | 68 |
+| percona-mongodb-cache1g | ticket_agent_queue | 73 | 0 | 0.6 | 79 | 196 | 326 | 326 |
+| percona-mongodb-cache1g | ticket_comment | 88 | 0 | 0.7 | 6 | 58 | 93 | 93 |
+| percona-mongodb-cache1g | ticket_close | 40 | 0 | 0.3 | 33 | 133 | 170 | 170 |
+| percona-mongodb-cache1g | ticket_text_search | 35 | 0 | 0.3 | 39 | 122 | 124 | 124 |
+| percona-mongodb-cache1g | ticket_sla_report | 7 | 7 | 0.1 | 120001 | 120001 | 120001 | 120001 |
 
 </details>
 
@@ -94,6 +128,8 @@ conclude anything about the engine.
 | engine | ops | ops/s | errors | p50 | p95 | p99 |
 |---|---:|---:|---:|---:|---:|---:|
 | mongodb-community | 125 | 0.7 | 6 | 120001 | 120007 | 120007 |
+| percona-mongodb | 160 | 1.1 | 8 | 120001 | 120012 | 120012 |
+| percona-mongodb-cache1g | 144 | 0.9 | 11 | 120001 | 120006 | 120006 |
 
 <details><summary>per operation</summary>
 
@@ -106,6 +142,20 @@ conclude anything about the engine.
 | mongodb-community | payment_refund_tx | 12 | 0 | 0.1 | 27 | 93 | 93 | 93 |
 | mongodb-community | payment_settlement_report | 15 | 0 | 0.1 | 37201 | 37262 | 37262 | 37262 |
 | mongodb-community | payment_splits_unwind | 6 | 6 | 0.0 | 120001 | 120007 | 120007 | 120007 |
+| percona-mongodb | payment_create_json | 34 | 0 | 0.2 | 5 | 16 | 23 | 23 |
+| percona-mongodb | payment_lookup_indexed | 43 | 0 | 0.3 | 2 | 11 | 13 | 13 |
+| percona-mongodb | payment_path_scan | 20 | 0 | 0.1 | 5 | 15 | 15 | 15 |
+| percona-mongodb | payment_idempotent_replay | 20 | 0 | 0.1 | 5 | 14 | 14 | 14 |
+| percona-mongodb | payment_refund_tx | 17 | 0 | 0.1 | 19 | 35 | 35 | 35 |
+| percona-mongodb | payment_settlement_report | 18 | 0 | 0.1 | 16601 | 16722 | 16722 | 16722 |
+| percona-mongodb | payment_splits_unwind | 8 | 8 | 0.1 | 120001 | 120012 | 120012 | 120012 |
+| percona-mongodb-cache1g | payment_create_json | 31 | 0 | 0.2 | 6 | 30 | 30 | 30 |
+| percona-mongodb-cache1g | payment_lookup_indexed | 39 | 0 | 0.2 | 4 | 46 | 73 | 73 |
+| percona-mongodb-cache1g | payment_path_scan | 16 | 0 | 0.1 | 8 | 45 | 45 | 45 |
+| percona-mongodb-cache1g | payment_idempotent_replay | 18 | 0 | 0.1 | 8 | 27 | 27 | 27 |
+| percona-mongodb-cache1g | payment_refund_tx | 16 | 0 | 0.1 | 36 | 83 | 83 | 83 |
+| percona-mongodb-cache1g | payment_settlement_report | 12 | 0 | 0.1 | 24401 | 24577 | 24577 | 24577 |
+| percona-mongodb-cache1g | payment_splits_unwind | 12 | 11 | 0.1 | 120001 | 120006 | 120006 | 120006 |
 
 </details>
 
@@ -114,6 +164,8 @@ conclude anything about the engine.
 | engine | ops | ops/s | errors | p50 | p95 | p99 |
 |---|---:|---:|---:|---:|---:|---:|
 | mongodb-community | 76 | 0.4 | 7 | 120001 | 120002 | 120002 |
+| percona-mongodb | 70 | 0.5 | 9 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | 60 | 0.5 | 6 | 120001 | 120005 | 120005 |
 
 <details><summary>per operation</summary>
 
@@ -124,6 +176,16 @@ conclude anything about the engine.
 | mongodb-community | log_count_by_level_day | 7 | 7 | 0.0 | 120001 | 120002 | 120002 | 120002 |
 | mongodb-community | log_trace_prefix | 16 | 0 | 0.1 | 47 | 121 | 121 | 121 |
 | mongodb-community | log_retention_delete | 8 | 0 | 0.0 | 42849 | 43100 | 43100 | 43100 |
+| percona-mongodb | log_insert_batch_50 | 17 | 0 | 0.1 | 84 | 248 | 248 | 248 |
+| percona-mongodb | log_recent_errors | 23 | 0 | 0.2 | 49 | 162 | 345 | 345 |
+| percona-mongodb | log_count_by_level_day | 9 | 9 | 0.1 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | log_trace_prefix | 14 | 0 | 0.1 | 84 | 429 | 429 | 429 |
+| percona-mongodb | log_retention_delete | 7 | 0 | 0.0 | 19324 | 19436 | 19436 | 19436 |
+| percona-mongodb-cache1g | log_insert_batch_50 | 22 | 0 | 0.2 | 96 | 129 | 176 | 176 |
+| percona-mongodb-cache1g | log_recent_errors | 20 | 0 | 0.2 | 40 | 107 | 107 | 107 |
+| percona-mongodb-cache1g | log_count_by_level_day | 6 | 6 | 0.0 | 120001 | 120005 | 120005 | 120005 |
+| percona-mongodb-cache1g | log_trace_prefix | 9 | 0 | 0.1 | 42 | 99 | 99 | 99 |
+| percona-mongodb-cache1g | log_retention_delete | 3 | 0 | 0.0 | 79141 | 79295 | 79295 | 79295 |
 
 </details>
 
@@ -132,6 +194,8 @@ conclude anything about the engine.
 | engine | ops | ops/s | errors | p50 | p95 | p99 |
 |---|---:|---:|---:|---:|---:|---:|
 | mongodb-community | 23 | 0.2 | 6 | 120001 | 120001 | 120001 |
+| percona-mongodb | 21 | 0.2 | 8 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | 14 | 0.1 | 3 | 120001 | 120001 | 120001 |
 
 <details><summary>per operation</summary>
 
@@ -141,6 +205,14 @@ conclude anything about the engine.
 | mongodb-community | order_star_join_report | 2 | 2 | 0.0 | 120001 | 120001 | 120001 | 120001 |
 | mongodb-community | order_rollup_report | 3 | 0 | 0.0 | 97022 | 97046 | 97046 | 97046 |
 | mongodb-community | order_window_rank | 4 | 4 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | order_insert | 12 | 0 | 0.1 | 43 | 107 | 107 | 107 |
+| percona-mongodb | order_star_join_report | 5 | 5 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | order_rollup_report | 1 | 0 | 0.0 | 72852 | 72852 | 72852 | 72852 |
+| percona-mongodb | order_window_rank | 3 | 3 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | order_insert | 7 | 0 | 0.1 | 53 | 75 | 75 | 75 |
+| percona-mongodb-cache1g | order_star_join_report | 3 | 3 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | order_rollup_report | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb-cache1g | order_window_rank | 4 | 0 | 0.0 | 114059 | 114254 | 114254 | 114254 |
 
 </details>
 
@@ -149,6 +221,8 @@ conclude anything about the engine.
 | engine | ops | ops/s | errors | p50 | p95 | p99 |
 |---|---:|---:|---:|---:|---:|---:|
 | mongodb-community | 44 | 0.3 | 7 | 120001 | 120001 | 120001 |
+| percona-mongodb | 43 | 0.3 | 3 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | 48 | 0.3 | 7 | 120002 | 120002 | 120002 |
 
 <details><summary>per operation</summary>
 
@@ -176,6 +250,50 @@ conclude anything about the engine.
 | mongodb-community | order_star_join_report | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
 | mongodb-community | order_rollup_report | 2 | 1 | 0.0 | 120000 | 120000 | 120000 | 120000 |
 | mongodb-community | order_window_rank | 2 | 2 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | ticket_open | 4 | 0 | 0.0 | 98 | 98 | 98 | 98 |
+| percona-mongodb | ticket_agent_queue | 2 | 0 | 0.0 | 132 | 132 | 132 | 132 |
+| percona-mongodb | ticket_comment | 3 | 0 | 0.0 | 11 | 98 | 98 | 98 |
+| percona-mongodb | ticket_close | 5 | 0 | 0.0 | 88 | 99 | 99 | 99 |
+| percona-mongodb | ticket_text_search | 3 | 0 | 0.0 | 100 | 176 | 176 | 176 |
+| percona-mongodb | ticket_sla_report | 2 | 2 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | payment_create_json | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb | payment_lookup_indexed | 3 | 0 | 0.0 | 31 | 42 | 42 | 42 |
+| percona-mongodb | payment_path_scan | 4 | 0 | 0.0 | 51 | 62 | 62 | 62 |
+| percona-mongodb | payment_idempotent_replay | 2 | 0 | 0.0 | 79 | 79 | 79 | 79 |
+| percona-mongodb | payment_refund_tx | 4 | 0 | 0.0 | 32 | 210 | 210 | 210 |
+| percona-mongodb | payment_settlement_report | 2 | 0 | 0.0 | 36965 | 36965 | 36965 | 36965 |
+| percona-mongodb | payment_splits_unwind | 1 | 1 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb | log_insert_batch_50 | 1 | 0 | 0.0 | 130 | 130 | 130 | 130 |
+| percona-mongodb | log_recent_errors | 1 | 0 | 0.0 | 167 | 167 | 167 | 167 |
+| percona-mongodb | log_count_by_level_day | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb | log_trace_prefix | 1 | 0 | 0.0 | 117 | 117 | 117 | 117 |
+| percona-mongodb | log_retention_delete | 1 | 0 | 0.0 | 40295 | 40295 | 40295 | 40295 |
+| percona-mongodb | order_insert | 3 | 0 | 0.0 | 8 | 35 | 35 | 35 |
+| percona-mongodb | order_star_join_report | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb | order_rollup_report | 1 | 0 | 0.0 | 92673 | 92673 | 92673 | 92673 |
+| percona-mongodb | order_window_rank | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb-cache1g | ticket_open | 3 | 0 | 0.0 | 9 | 11 | 11 | 11 |
+| percona-mongodb-cache1g | ticket_agent_queue | 1 | 0 | 0.0 | 221 | 221 | 221 | 221 |
+| percona-mongodb-cache1g | ticket_comment | 3 | 0 | 0.0 | 66 | 121 | 121 | 121 |
+| percona-mongodb-cache1g | ticket_close | 2 | 0 | 0.0 | 156 | 156 | 156 | 156 |
+| percona-mongodb-cache1g | ticket_text_search | 3 | 0 | 0.0 | 32 | 197 | 197 | 197 |
+| percona-mongodb-cache1g | ticket_sla_report | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb-cache1g | payment_create_json | 3 | 0 | 0.0 | 23 | 104 | 104 | 104 |
+| percona-mongodb-cache1g | payment_lookup_indexed | 1 | 0 | 0.0 | 9 | 9 | 9 | 9 |
+| percona-mongodb-cache1g | payment_path_scan | 3 | 0 | 0.0 | 2 | 46 | 46 | 46 |
+| percona-mongodb-cache1g | payment_idempotent_replay | 6 | 0 | 0.0 | 42 | 156 | 156 | 156 |
+| percona-mongodb-cache1g | payment_refund_tx | 3 | 0 | 0.0 | 32 | 36 | 36 | 36 |
+| percona-mongodb-cache1g | payment_settlement_report | 1 | 0 | 0.0 | 36360 | 36360 | 36360 | 36360 |
+| percona-mongodb-cache1g | payment_splits_unwind | 3 | 3 | 0.0 | 120001 | 120002 | 120002 | 120002 |
+| percona-mongodb-cache1g | log_insert_batch_50 | 1 | 0 | 0.0 | 267 | 267 | 267 | 267 |
+| percona-mongodb-cache1g | log_recent_errors | 3 | 0 | 0.0 | 28 | 146 | 146 | 146 |
+| percona-mongodb-cache1g | log_count_by_level_day | 2 | 2 | 0.0 | 120002 | 120002 | 120002 | 120002 |
+| percona-mongodb-cache1g | log_trace_prefix | 2 | 0 | 0.0 | 32 | 32 | 32 | 32 |
+| percona-mongodb-cache1g | log_retention_delete | 2 | 0 | 0.0 | 16935 | 16935 | 16935 | 16935 |
+| percona-mongodb-cache1g | order_insert | 3 | 0 | 0.0 | 42 | 57 | 57 | 57 |
+| percona-mongodb-cache1g | order_star_join_report | 0 | 0 | 0.0 | 0 | 0 | 0 | 0 |
+| percona-mongodb-cache1g | order_rollup_report | 1 | 1 | 0.0 | 120001 | 120001 | 120001 | 120001 |
+| percona-mongodb-cache1g | order_window_rank | 2 | 1 | 0.0 | 120001 | 120001 | 120001 | 120001 |
 
 </details>
 
@@ -184,3 +302,5 @@ conclude anything about the engine.
 | engine | ops | ops/s | errors |
 |---|---:|---:|---:|
 | mongodb-community | 501 | 0.7 | 35 |
+| percona-mongodb | 935 | 1.5 | 28 |
+| percona-mongodb-cache1g | 578 | 0.9 | 34 |

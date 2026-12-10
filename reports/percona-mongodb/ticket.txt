@@ -1,0 +1,14 @@
+mongodb 8.0.38-16   database stressdb
+scenario ticketing   workers 16   duration 1m0s
+
+           operation  count  errors  ops/s         p50         p95         p99max
+         ticket_open    128       0    1.5      4.49ms     17.64ms     42.70ms59.10ms
+  ticket_agent_queue    155       0    1.8     13.85ms    102.67ms    173.25ms182.82ms
+      ticket_comment    164       0    1.9      4.57ms     20.68ms     54.33ms58.93ms
+        ticket_close    103       0    1.2      8.58ms    126.81ms    206.76ms313.81ms
+  ticket_text_search     68       0    0.8      6.77ms     82.77ms    149.50ms149.50ms
+   ticket_sla_report     23       0    0.3  53554.99ms  54331.35ms  54335.68ms54335.68ms
+
+total 641 operations in 85.9s = 7.5 ops/s, 0 errors
+
+wrote reports/percona-mongodb/ticket.json

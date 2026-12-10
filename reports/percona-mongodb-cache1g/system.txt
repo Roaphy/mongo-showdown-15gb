@@ -1,0 +1,20 @@
+Thu Dec 10 10:28:17 AM UTC 2026
+
+8.0.38-16
+
+cores 4
+Mem:            7680        1498        5670          16         759        6182
+
+customers    docs 1000000    data_mb 27 index_mb 27
+ledger       docs 12800000   data_mb 434 index_mb 537
+logs         docs 19200000   data_mb 2130 index_mb 1181
+orders       docs 12800000   data_mb 1266 index_mb 600
+payments     docs 6400000    data_mb 617 index_mb 331
+products     docs 200000     data_mb 9 index_mb 6
+tickets      docs 3200000    data_mb 1372 index_mb 520
+total_gb 8.84
+
+9.6G	/var/lib/mongo
+      cacheSizeGB: 1
+  bindIp: 127.0.0.1
+  replSetName: rs0

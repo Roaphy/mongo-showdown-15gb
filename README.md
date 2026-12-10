@@ -36,23 +36,31 @@ Two operations exist to be compared, not to be fast:
 
 ## Results so far
 
-MongoDB Community 8.0.38 is measured; Percona Server for MongoDB 8.0.38-16 is
-next. The full tables are in [RESULTS.md](RESULTS.md), built from
-`reports/<engine>/` by `scripts/compare.py`.
+Both engines are measured at their defaults. The full tables are in
+[RESULTS.md](RESULTS.md), built from `reports/<engine>/` by
+`scripts/compare.py`.
 
 | Engine | Version | Run |
 |---|---|---|
-| MongoDB Community Server | 8.0.38 | **done**: 0.7 ops/s overall, 35 client timeouts in the reports |
-| Percona Server for MongoDB | 8.0.38-16 | pending |
+| MongoDB Community Server | 8.0.38 | **done**: 0.7 ops/s overall, 35 client timeouts |
+| Percona Server for MongoDB | 8.0.38-16 | **done**: 1.5 ops/s overall, 28 client timeouts |
+| Percona Server for MongoDB, `cacheSizeGB: 1` | 8.0.38-16 | **done**: 0.6 ops/s, the cache test |
 
-The head line of the first run: point reads and writes stay at 3-7 ms, but six
-blocking operations (`$lookup` join, `$setWindowFields` rank, the SLA report,
-the split `$unwind`, the log level count) pass the 120 s client timeout on this
-4 vCPU host.
+The head line: point reads and writes stay at 3-7 ms on both engines. The score
+is set by six blocking operations (the SLA report, the split `$unwind`, the log
+level count, the `$lookup` join, the `$setWindowFields` rank). Percona finishes
+the SLA report in 54 s where Community passes the 120 s client timeout, so the
+ticket scenario runs at 7.5 ops/s against 1.9. The same Percona binary with a
+1 GB cache falls back to 2.6 ops/s: the cache size moves the result more than
+the engine name.
 
 The version pairing rule from the SQL project carries over: compare the **same
 8.0 line** on both sides. Percona also ships 8.3, which has no matching
 community build in this project yet.
+
+Server settings are a separate page: [PARAMETERS.md](PARAMETERS.md) lists the
+defaults of both builds from their own `--help` and the manual, and the sweep
+that tested each candidate.
 
 ---
 
@@ -131,7 +139,7 @@ cmd/mongostress/     load generator CLI
 cmd/mongoseed/       document generator (JSONL)
 internal/bench/      worker pool, latency histogram, result type
 internal/workload/   one function per scenario
-scripts/             install, load, battery, compare, report
+scripts/             install, load, battery, compare, parameter sweep
 config/              mongod.conf files for the engine comparison and sweeps
 reports/             one folder per engine
 ```

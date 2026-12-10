@@ -1,0 +1,75 @@
+{
+  "scenario": "ticketing",
+  "workers": 8,
+  "duration_seconds": 60.890337736,
+  "total_ops": 92,
+  "total_errors": 3,
+  "ops_per_second": 1.5109129530350287,
+  "ops": [
+    {
+      "name": "ticket_open",
+      "count": 20,
+      "errors": 0,
+      "ops_per_second": 0.3284593376163106,
+      "p50_ms": 3.234,
+      "p95_ms": 40.461,
+      "p99_ms": 40.461,
+      "max_ms": 40.461
+    },
+    {
+      "name": "ticket_agent_queue",
+      "count": 18,
+      "errors": 0,
+      "ops_per_second": 0.29561340385467955,
+      "p50_ms": 62.22,
+      "p95_ms": 150.325,
+      "p99_ms": 150.325,
+      "max_ms": 150.325
+    },
+    {
+      "name": "ticket_comment",
+      "count": 23,
+      "errors": 0,
+      "ops_per_second": 0.3777282382587572,
+      "p50_ms": 5.103,
+      "p95_ms": 21.332,
+      "p99_ms": 23.764,
+      "max_ms": 23.764
+    },
+    {
+      "name": "ticket_close",
+      "count": 15,
+      "errors": 0,
+      "ops_per_second": 0.24634450321223295,
+      "p50_ms": 17.537,
+      "p95_ms": 86.643,
+      "p99_ms": 86.643,
+      "max_ms": 86.643
+    },
+    {
+      "name": "ticket_text_search",
+      "count": 13,
+      "errors": 0,
+      "ops_per_second": 0.2134985694506019,
+      "p50_ms": 20.797,
+      "p95_ms": 53.032,
+      "p99_ms": 53.032,
+      "max_ms": 53.032
+    },
+    {
+      "name": "ticket_sla_report",
+      "count": 3,
+      "errors": 3,
+      "ops_per_second": 0.049268900642446586,
+      "p50_ms": 60000.639,
+      "p95_ms": 60001.063,
+      "p99_ms": 60001.063,
+      "max_ms": 60001.063
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34562-": 1,
+    "connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34520-\u003e": 1,
+    "connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:34544-\u003e": 1
+  }
+}

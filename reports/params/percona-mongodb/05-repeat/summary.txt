@@ -1,0 +1,9 @@
+Thu Dec 10 11:02:38 AM UTC 2026
+
+workers 8, 40s per scenario, op timeout 60s
+
+overlay:
+  # No change, a second run of the same file: repeatability check.
+
+version 8.0.38-16
+cache_gb 3.25

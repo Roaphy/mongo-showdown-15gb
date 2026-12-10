@@ -1,0 +1,66 @@
+{
+  "scenario": "logs",
+  "workers": 8,
+  "duration_seconds": 74.275024632,
+  "total_ops": 56,
+  "total_errors": 4,
+  "ops_per_second": 0.7539546473051381,
+  "ops": [
+    {
+      "name": "log_insert_batch_50",
+      "count": 27,
+      "errors": 0,
+      "ops_per_second": 0.3635138478078344,
+      "p50_ms": 56.592,
+      "p95_ms": 225.83,
+      "p99_ms": 227.819,
+      "max_ms": 227.819
+    },
+    {
+      "name": "log_recent_errors",
+      "count": 14,
+      "errors": 0,
+      "ops_per_second": 0.18848866182628451,
+      "p50_ms": 2.207,
+      "p95_ms": 38.095,
+      "p99_ms": 38.095,
+      "max_ms": 38.095
+    },
+    {
+      "name": "log_count_by_level_day",
+      "count": 4,
+      "errors": 4,
+      "ops_per_second": 0.05385390337893843,
+      "p50_ms": 60001.027,
+      "p95_ms": 60001.039,
+      "p99_ms": 60001.039,
+      "max_ms": 60001.039
+    },
+    {
+      "name": "log_trace_prefix",
+      "count": 8,
+      "errors": 0,
+      "ops_per_second": 0.10770780675787686,
+      "p50_ms": 3.02,
+      "p95_ms": 38.72,
+      "p99_ms": 38.72,
+      "max_ms": 38.72
+    },
+    {
+      "name": "log_retention_delete",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.04039042753420383,
+      "p50_ms": 37034.216,
+      "p95_ms": 37426.556,
+      "p99_ms": 37426.556,
+      "max_ms": 37426.556
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:32916-": 1,
+    "connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:32870-\u003e": 1,
+    "connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:32888-\u003e": 1,
+    "connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:32902-\u003e": 1
+  }
+}

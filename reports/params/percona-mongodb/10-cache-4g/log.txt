@@ -1,0 +1,17 @@
+mongodb 8.0.38-16   database stressdb
+scenario logs   workers 8   duration 40s
+
+               operation  count  errors  ops/s         p50         p95         p99max
+     log_insert_batch_50      7       0    0.1     77.48ms    162.83ms    162.83ms162.83ms
+       log_recent_errors      4       0    0.1     13.05ms     18.03ms     18.03ms18.03ms
+  log_count_by_level_day      4       4    0.1  60000.80ms  60000.85ms  60000.85ms60000.85ms
+        log_trace_prefix      4       0    0.1    126.59ms    127.27ms    127.27ms127.27ms
+    log_retention_delete      5       0    0.1  10762.07ms  10762.16ms  10762.16ms10762.16ms
+
+total 24 operations in 71.0s = 0.3 ops/s, 4 errors
+  error x1: connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45504-
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45492->
+  error x1: connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45498->
+  error x1: connection(127.0.0.1:27017[-3]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:45432->
+
+wrote reports/params/percona-mongodb/10-cache-4g/log.json

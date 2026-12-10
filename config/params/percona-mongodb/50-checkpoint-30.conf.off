@@ -1,0 +1,3 @@
+# WiredTiger checkpoint interval 60s (default) -> 30s. Runtime setting only.
+setParameter:
+  wiredTigerEngineRuntimeConfig: "checkpoint=(wait=30)"

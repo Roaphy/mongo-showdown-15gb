@@ -1,0 +1,235 @@
+{
+  "scenario": "mixed",
+  "workers": 16,
+  "duration_seconds": 152.844531129,
+  "total_ops": 43,
+  "total_errors": 3,
+  "ops_per_second": 0.281331622939837,
+  "ops": [
+    {
+      "name": "ticket_open",
+      "count": 4,
+      "errors": 0,
+      "ops_per_second": 0.02617038352928716,
+      "p50_ms": 97.786,
+      "p95_ms": 98.093,
+      "p99_ms": 98.093,
+      "max_ms": 98.093
+    },
+    {
+      "name": "ticket_agent_queue",
+      "count": 2,
+      "errors": 0,
+      "ops_per_second": 0.01308519176464358,
+      "p50_ms": 132.334,
+      "p95_ms": 132.334,
+      "p99_ms": 132.334,
+      "max_ms": 132.334
+    },
+    {
+      "name": "ticket_comment",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.01962778764696537,
+      "p50_ms": 10.575,
+      "p95_ms": 98.056,
+      "p99_ms": 98.056,
+      "max_ms": 98.056
+    },
+    {
+      "name": "ticket_close",
+      "count": 5,
+      "errors": 0,
+      "ops_per_second": 0.03271297941160895,
+      "p50_ms": 88.384,
+      "p95_ms": 98.809,
+      "p99_ms": 98.809,
+      "max_ms": 98.809
+    },
+    {
+      "name": "ticket_text_search",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.01962778764696537,
+      "p50_ms": 99.825,
+      "p95_ms": 176.139,
+      "p99_ms": 176.139,
+      "max_ms": 176.139
+    },
+    {
+      "name": "ticket_sla_report",
+      "count": 2,
+      "errors": 2,
+      "ops_per_second": 0.01308519176464358,
+      "p50_ms": 120000.607,
+      "p95_ms": 120000.607,
+      "p99_ms": 120000.607,
+      "max_ms": 120000.607
+    },
+    {
+      "name": "payment_create_json",
+      "count": 0,
+      "errors": 0,
+      "ops_per_second": 0,
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "max_ms": 0
+    },
+    {
+      "name": "payment_lookup_indexed",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.01962778764696537,
+      "p50_ms": 31.073,
+      "p95_ms": 42.392,
+      "p99_ms": 42.392,
+      "max_ms": 42.392
+    },
+    {
+      "name": "payment_path_scan",
+      "count": 4,
+      "errors": 0,
+      "ops_per_second": 0.02617038352928716,
+      "p50_ms": 51.303,
+      "p95_ms": 61.72,
+      "p99_ms": 61.72,
+      "max_ms": 61.72
+    },
+    {
+      "name": "payment_idempotent_replay",
+      "count": 2,
+      "errors": 0,
+      "ops_per_second": 0.01308519176464358,
+      "p50_ms": 79.206,
+      "p95_ms": 79.206,
+      "p99_ms": 79.206,
+      "max_ms": 79.206
+    },
+    {
+      "name": "payment_refund_tx",
+      "count": 4,
+      "errors": 0,
+      "ops_per_second": 0.02617038352928716,
+      "p50_ms": 32.238,
+      "p95_ms": 209.617,
+      "p99_ms": 209.617,
+      "max_ms": 209.617
+    },
+    {
+      "name": "payment_settlement_report",
+      "count": 2,
+      "errors": 0,
+      "ops_per_second": 0.01308519176464358,
+      "p50_ms": 36965.418,
+      "p95_ms": 36965.418,
+      "p99_ms": 36965.418,
+      "max_ms": 36965.418
+    },
+    {
+      "name": "payment_splits_unwind",
+      "count": 1,
+      "errors": 1,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 120000.655,
+      "p95_ms": 120000.655,
+      "p99_ms": 120000.655,
+      "max_ms": 120000.655
+    },
+    {
+      "name": "log_insert_batch_50",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 130.135,
+      "p95_ms": 130.135,
+      "p99_ms": 130.135,
+      "max_ms": 130.135
+    },
+    {
+      "name": "log_recent_errors",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 166.876,
+      "p95_ms": 166.876,
+      "p99_ms": 166.876,
+      "max_ms": 166.876
+    },
+    {
+      "name": "log_count_by_level_day",
+      "count": 0,
+      "errors": 0,
+      "ops_per_second": 0,
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "max_ms": 0
+    },
+    {
+      "name": "log_trace_prefix",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 117.167,
+      "p95_ms": 117.167,
+      "p99_ms": 117.167,
+      "max_ms": 117.167
+    },
+    {
+      "name": "log_retention_delete",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 40294.697,
+      "p95_ms": 40294.697,
+      "p99_ms": 40294.697,
+      "max_ms": 40294.697
+    },
+    {
+      "name": "order_insert",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.01962778764696537,
+      "p50_ms": 8.22,
+      "p95_ms": 34.908,
+      "p99_ms": 34.908,
+      "max_ms": 34.908
+    },
+    {
+      "name": "order_star_join_report",
+      "count": 0,
+      "errors": 0,
+      "ops_per_second": 0,
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "max_ms": 0
+    },
+    {
+      "name": "order_rollup_report",
+      "count": 1,
+      "errors": 0,
+      "ops_per_second": 0.00654259588232179,
+      "p50_ms": 92672.847,
+      "p95_ms": 92672.847,
+      "p99_ms": 92672.847,
+      "max_ms": 92672.847
+    },
+    {
+      "name": "order_window_rank",
+      "count": 0,
+      "errors": 0,
+      "ops_per_second": 0,
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "max_ms": 0
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:50956-": 1,
+    "connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:50990-": 1,
+    "connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:50892-\u003e": 1
+  }
+}

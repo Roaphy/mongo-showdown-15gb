@@ -1,0 +1,23 @@
+mongodb 8.0.38-16   database stressdb
+scenario payments   workers 16   duration 1m0s
+
+                  operation  count  errors  ops/s          p50          p95          p99max
+        payment_create_json     34       0    0.2       5.38ms      16.24ms      22.67ms22.67ms
+     payment_lookup_indexed     43       0    0.3       2.43ms      10.82ms      13.27ms13.27ms
+          payment_path_scan     20       0    0.1       5.43ms      14.91ms      14.91ms14.91ms
+  payment_idempotent_replay     20       0    0.1       4.89ms      14.22ms      14.22ms14.22ms
+          payment_refund_tx     17       0    0.1      19.04ms      35.17ms      35.17ms35.17ms
+  payment_settlement_report     18       0    0.1   16601.01ms   16721.67ms   16721.67ms16721.67ms
+      payment_splits_unwind      8       8    0.1  120000.98ms  120012.08ms  120012.08ms120012.08ms
+
+total 160 operations in 139.9s = 1.1 ops/s, 8 errors
+  error x1: connection(127.0.0.1:27017[-12]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48614-
+  error x1: connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48550->
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48574->
+  error x1: connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48538->
+  error x1: connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48586->
+  error x1: connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48662-
+  error x1: connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48654-
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48562->
+
+wrote reports/percona-mongodb/payment.json

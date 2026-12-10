@@ -1,0 +1,68 @@
+{
+  "scenario": "logs",
+  "workers": 16,
+  "duration_seconds": 120.432847545,
+  "total_ops": 60,
+  "total_errors": 6,
+  "ops_per_second": 0.4982029506325578,
+  "ops": [
+    {
+      "name": "log_insert_batch_50",
+      "count": 22,
+      "errors": 0,
+      "ops_per_second": 0.18267441523193786,
+      "p50_ms": 95.602,
+      "p95_ms": 128.56,
+      "p99_ms": 175.796,
+      "max_ms": 175.796
+    },
+    {
+      "name": "log_recent_errors",
+      "count": 20,
+      "errors": 0,
+      "ops_per_second": 0.16606765021085262,
+      "p50_ms": 39.709,
+      "p95_ms": 106.513,
+      "p99_ms": 106.513,
+      "max_ms": 106.513
+    },
+    {
+      "name": "log_count_by_level_day",
+      "count": 6,
+      "errors": 6,
+      "ops_per_second": 0.04982029506325578,
+      "p50_ms": 120001.048,
+      "p95_ms": 120005.365,
+      "p99_ms": 120005.365,
+      "max_ms": 120005.365
+    },
+    {
+      "name": "log_trace_prefix",
+      "count": 9,
+      "errors": 0,
+      "ops_per_second": 0.07473044259488368,
+      "p50_ms": 41.909,
+      "p95_ms": 98.776,
+      "p99_ms": 98.776,
+      "max_ms": 98.776
+    },
+    {
+      "name": "log_retention_delete",
+      "count": 3,
+      "errors": 0,
+      "ops_per_second": 0.02491014753162789,
+      "p50_ms": 79140.933,
+      "p95_ms": 79295.163,
+      "p99_ms": 79295.163,
+      "max_ms": 79295.163
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-12]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41838-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41874-": 1,
+    "connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41890-": 1,
+    "connection(127.0.0.1:27017[-3]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41764-\u003e": 1,
+    "connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41780-\u003e": 1,
+    "connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:41816-\u003e": 1
+  }
+}

@@ -1,0 +1,26 @@
+mongodb 8.0.38-16   database stressdb
+scenario payments   workers 16   duration 1m0s
+
+                  operation  count  errors  ops/s          p50          p95          p99max
+        payment_create_json     31       0    0.2       6.13ms      29.51ms      29.64ms29.64ms
+     payment_lookup_indexed     39       0    0.2       3.55ms      45.75ms      73.35ms73.35ms
+          payment_path_scan     16       0    0.1       7.79ms      44.88ms      44.88ms44.88ms
+  payment_idempotent_replay     18       0    0.1       7.98ms      27.15ms      27.15ms27.15ms
+          payment_refund_tx     16       0    0.1      35.95ms      83.26ms      83.26ms83.26ms
+  payment_settlement_report     12       0    0.1   24401.49ms   24577.20ms   24577.20ms24577.20ms
+      payment_splits_unwind     12      11    0.1  120001.02ms  120005.57ms  120005.57ms120005.57ms
+
+total 144 operations in 166.8s = 0.9 ops/s, 11 errors
+  error x1: connection(127.0.0.1:27017[-14]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43776-
+  error x1: connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43802-
+  error x1: connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43748-
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43704->
+  error x1: connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43720->
+  error x1: connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43796-
+  error x1: connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43682->
+  error x1: connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43792-
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43696->
+  error x1: connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43732-
+  error x1: connection(127.0.0.1:27017[-19]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:43826-
+
+wrote reports/percona-mongodb/payment.json
