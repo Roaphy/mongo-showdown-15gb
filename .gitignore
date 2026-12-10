@@ -1,0 +1,4 @@
+/mongostress
+/mongoseed
+*.log
+.DS_Store
