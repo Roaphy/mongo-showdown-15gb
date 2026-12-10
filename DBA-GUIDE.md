@@ -18,11 +18,11 @@ one workload on one host, not a sizing tool.
 | Item | Value |
 |---|---|
 | OS in the SQL project | Rocky Linux 9.9, 4 vCPU, 7.5 GB RAM, single virtual disk |
-| Free space needed | about 35 GB (15 GB of JSONL plus 18 GB of data and indexes) |
-| Document generation | `mongoseed`, single process, minutes not hours |
-| Import | `mongoimport` with two workers, one collection at a time in pairs |
-| Index build | after the import, about a minute per index at 8M documents on this disk |
-| Full battery | 5 scenarios, about 6-10 minutes at 16 workers |
+| Free space needed | about 30 GB (17 GB of JSONL plus 9 GB of data and indexes) |
+| Document generation | `mongoseed`, single process, 11 minutes for the committed set |
+| Import | `mongoimport` with two collections at a time, 65 minutes for 17 GB |
+| Index build | after the import, 25 minutes for all 15 indexes |
+| Full battery | 5 scenarios, about 12-15 minutes at 16 workers (the timeouts set the length) |
 
 Adjust `-logs` and `-orders` in `mongoseed` if the disk is smaller, and then do
 not compare your numbers with the committed ones.
@@ -33,7 +33,7 @@ Everything comes from the official tarball, because the host firewall on the lab
 machine blocks some package repositories.
 
 ```bash
-./scripts/install-mongo.sh mongodb-community /root/mongodb-linux-x86_64-rhel90-8.0.38.tgz
+./scripts/install-mongo.sh mongodb-community /root/mongodb-linux-x86_64-rhel93-8.0.38.tgz
 ./scripts/install-mongo.sh percona-mongodb   /root/percona-server-mongodb-8.0.38-16-x86_64.ol9.tar.gz
 ```
 
@@ -51,9 +51,6 @@ Base configuration (`/etc/mongod.conf`) used for the comparison:
 ```yaml
 storage:
   dbPath: /var/lib/mongo
-  wiredTiger:
-    engineConfig:
-      cacheSizeGB: 1
 systemLog:
   destination: file
   path: /var/log/mongo/mongod.log
@@ -68,9 +65,21 @@ replication:
   replSetName: rs0
 ```
 
-`cacheSizeGB` is set explicitly to 1 so both engines have the same cache on a
-7.5 GB host. Leaving it unset lets WiredTiger take half of RAM minus 1 GB, which
-is fine in production but hides the comparison behind a machine-specific value.
+There is no `cacheSizeGB` in the file, and that is deliberate. The default is
+half of RAM minus 1 GB, which is 3.25 GB on this 7.5 GB host. That is the value
+MongoDB ships, so both engines run with it and nobody has to guess.
+
+The server tarballs do not contain the shell. Install `mongosh` separately, once,
+and use the same shell for both engines:
+
+```bash
+mkdir -p /usr/local/lib/mongosh && \
+    tar -xzf mongosh-2.5.2-linux-x64.tgz -C /usr/local/lib/mongosh --strip-components=1
+ln -sf /usr/local/lib/mongosh/bin/mongosh /usr/local/bin/mongosh
+```
+
+`mongoimport` comes from the separate MongoDB Database Tools tarball, `mongosh`
+from its own archive or from the Percona tarball.
 
 ## 4. Build and load
 

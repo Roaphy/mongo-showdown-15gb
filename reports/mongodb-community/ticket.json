@@ -1,0 +1,81 @@
+{
+  "scenario": "ticketing",
+  "workers": 16,
+  "duration_seconds": 125.589147119,
+  "total_ops": 233,
+  "total_errors": 9,
+  "ops_per_second": 1.8552558508835524,
+  "ops": [
+    {
+      "name": "ticket_open",
+      "count": 47,
+      "errors": 0,
+      "ops_per_second": 0.3742361587619183,
+      "p50_ms": 3.65,
+      "p95_ms": 47.893,
+      "p99_ms": 121.542,
+      "max_ms": 121.542
+    },
+    {
+      "name": "ticket_agent_queue",
+      "count": 51,
+      "errors": 0,
+      "ops_per_second": 0.40608604461399644,
+      "p50_ms": 152.86,
+      "p95_ms": 656.636,
+      "p99_ms": 1051.432,
+      "max_ms": 1051.432
+    },
+    {
+      "name": "ticket_comment",
+      "count": 68,
+      "errors": 0,
+      "ops_per_second": 0.5414480594853286,
+      "p50_ms": 5.764,
+      "p95_ms": 44.708,
+      "p99_ms": 144.148,
+      "max_ms": 144.148
+    },
+    {
+      "name": "ticket_close",
+      "count": 39,
+      "errors": 0,
+      "ops_per_second": 0.310536387057762,
+      "p50_ms": 46.11,
+      "p95_ms": 470.109,
+      "p99_ms": 583.76,
+      "max_ms": 583.76
+    },
+    {
+      "name": "ticket_text_search",
+      "count": 19,
+      "errors": 0,
+      "ops_per_second": 0.15128695779737122,
+      "p50_ms": 112.685,
+      "p95_ms": 656.829,
+      "p99_ms": 656.829,
+      "max_ms": 656.829
+    },
+    {
+      "name": "ticket_sla_report",
+      "count": 9,
+      "errors": 9,
+      "ops_per_second": 0.07166224316717584,
+      "p50_ms": 120000.949,
+      "p95_ms": 120001.484,
+      "p99_ms": 120001.484,
+      "max_ms": 120001.484
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36496-": 1,
+    "connection(127.0.0.1:27017[-12]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36508-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36548-": 1,
+    "connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36574-": 1,
+    "connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36588-": 1,
+    "connection(127.0.0.1:27017[-19]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36604-": 1,
+    "connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36448-\u003e": 1,
+    "connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36460-\u003e": 1,
+    "connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:36476-\u003e": 1
+  }
+}

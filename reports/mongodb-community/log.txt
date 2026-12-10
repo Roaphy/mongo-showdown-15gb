@@ -1,0 +1,20 @@
+mongodb 8.0.38   database stressdb
+scenario logs   workers 16   duration 1m0s
+
+               operation  count  errors  ops/s          p50          p95          p99max
+     log_insert_batch_50     24       0    0.1      83.69ms     213.81ms     249.98ms249.98ms
+       log_recent_errors     21       0    0.1      50.29ms     162.63ms     174.39ms174.39ms
+  log_count_by_level_day      7       7    0.0  120000.58ms  120002.10ms  120002.10ms120002.10ms
+        log_trace_prefix     16       0    0.1      47.37ms     120.65ms     120.65ms120.65ms
+    log_retention_delete      8       0    0.0   42848.75ms   43100.13ms   43100.13ms43100.13ms
+
+total 76 operations in 177.9s = 0.4 ops/s, 7 errors
+  error x1: connection(127.0.0.1:27017[-5]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54144->
+  error x1: connection(127.0.0.1:27017[-16]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54256-
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54178->
+  error x1: connection(127.0.0.1:27017[-6]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54142->
+  error x1: connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54206-
+  error x1: connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54272-
+  error x1: connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:54220-
+
+wrote reports/mongodb-community/log.json

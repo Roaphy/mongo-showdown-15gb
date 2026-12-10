@@ -1,0 +1,88 @@
+{
+  "scenario": "payments",
+  "workers": 16,
+  "duration_seconds": 169.127060541,
+  "total_ops": 125,
+  "total_errors": 6,
+  "ops_per_second": 0.7390892953508014,
+  "ops": [
+    {
+      "name": "payment_create_json",
+      "count": 33,
+      "errors": 0,
+      "ops_per_second": 0.19511957397261154,
+      "p50_ms": 7.462,
+      "p95_ms": 37.384,
+      "p99_ms": 42.584,
+      "max_ms": 42.584
+    },
+    {
+      "name": "payment_lookup_indexed",
+      "count": 30,
+      "errors": 0,
+      "ops_per_second": 0.1773814308841923,
+      "p50_ms": 2.929,
+      "p95_ms": 31.065,
+      "p99_ms": 43.332,
+      "max_ms": 43.332
+    },
+    {
+      "name": "payment_path_scan",
+      "count": 13,
+      "errors": 0,
+      "ops_per_second": 0.07686528671648334,
+      "p50_ms": 3.667,
+      "p95_ms": 33.972,
+      "p99_ms": 33.972,
+      "max_ms": 33.972
+    },
+    {
+      "name": "payment_idempotent_replay",
+      "count": 16,
+      "errors": 0,
+      "ops_per_second": 0.09460342980490256,
+      "p50_ms": 7.024,
+      "p95_ms": 32.591,
+      "p99_ms": 32.591,
+      "max_ms": 32.591
+    },
+    {
+      "name": "payment_refund_tx",
+      "count": 12,
+      "errors": 0,
+      "ops_per_second": 0.07095257235367693,
+      "p50_ms": 27.285,
+      "p95_ms": 92.611,
+      "p99_ms": 92.611,
+      "max_ms": 92.611
+    },
+    {
+      "name": "payment_settlement_report",
+      "count": 15,
+      "errors": 0,
+      "ops_per_second": 0.08869071544209615,
+      "p50_ms": 37201.166,
+      "p95_ms": 37262.24,
+      "p99_ms": 37262.24,
+      "max_ms": 37262.24
+    },
+    {
+      "name": "payment_splits_unwind",
+      "count": 6,
+      "errors": 6,
+      "ops_per_second": 0.03547628617683846,
+      "p50_ms": 120001.315,
+      "p95_ms": 120007.425,
+      "p99_ms": 120007.425,
+      "max_ms": 120007.425
+    }
+  ],
+  "error_samples": {
+    "connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51268-": 1,
+    "connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51308-": 1,
+    "connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51348-": 1,
+    "connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51236-\u003e": 1,
+    "connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51238-\u003e": 1,
+    "connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51254-\u003e": 1
+  }
+}

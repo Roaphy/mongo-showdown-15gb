@@ -1,0 +1,21 @@
+mongodb 8.0.38   database stressdb
+scenario payments   workers 16   duration 1m0s
+
+                  operation  count  errors  ops/s          p50          p95          p99max
+        payment_create_json     33       0    0.2       7.46ms      37.38ms      42.58ms42.58ms
+     payment_lookup_indexed     30       0    0.2       2.93ms      31.07ms      43.33ms43.33ms
+          payment_path_scan     13       0    0.1       3.67ms      33.97ms      33.97ms33.97ms
+  payment_idempotent_replay     16       0    0.1       7.02ms      32.59ms      32.59ms32.59ms
+          payment_refund_tx     12       0    0.1      27.29ms      92.61ms      92.61ms92.61ms
+  payment_settlement_report     15       0    0.1   37201.17ms   37262.24ms   37262.24ms37262.24ms
+      payment_splits_unwind      6       6    0.0  120001.32ms  120007.43ms  120007.43ms120007.43ms
+
+total 125 operations in 169.1s = 0.7 ops/s, 6 errors
+  error x1: connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51254->
+  error x1: connection(127.0.0.1:27017[-8]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51238->
+  error x1: connection(127.0.0.1:27017[-10]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51268-
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51236->
+  error x1: connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51348-
+  error x1: connection(127.0.0.1:27017[-15]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:51308-
+
+wrote reports/mongodb-community/payment.json

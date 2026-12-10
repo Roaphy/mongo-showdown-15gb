@@ -14,6 +14,9 @@ TARBALL=${2:?usage: install-mongo.sh <name> <tarball>}
 PREFIX=/usr/local/$NAME
 DBPATH=/var/lib/mongo
 CONF=/etc/mongod.conf
+# The server tarballs do not ship the shell, so mongosh comes from PATH
+# (see DBA-GUIDE.md). Use the same shell for every engine.
+MONGOSH=${MONGOSH:-mongosh}
 
 echo "==> stopping any running mongod"
 systemctl stop mongod 2>/dev/null || true
@@ -37,9 +40,7 @@ chown -R mongod:mongod "$DBPATH" /var/log/mongo /var/run/mongodb "$PREFIX"
 cat > "$CONF" <<'CNF'
 storage:
   dbPath: /var/lib/mongo
-  wiredTiger:
-    engineConfig:
-      cacheSizeGB: 1
+  # No cacheSizeGB on purpose: the default is 50% of (RAM - 1 GB).
 systemLog:
   destination: file
   path: /var/log/mongo/mongod.log
@@ -62,7 +63,13 @@ After=network.target
 [Service]
 User=mongod
 Group=mongod
+# /var/run is a tmpfs: systemd must recreate and own it on every boot, or
+# mongod cannot write its pid file after a reboot.
+RuntimeDirectory=mongodb
+RuntimeDirectoryMode=0755
 ExecStart=$PREFIX/bin/mongod --config $CONF
+# Percona's TCMalloc needs rseq off; the same unit is used for both engines.
+Environment="GLIBC_TUNABLES=glibc.pthread.rseq=0"
 LimitNOFILE=64000
 Restart=on-failure
 RestartSec=5
@@ -77,14 +84,14 @@ systemctl start mongod
 
 echo "==> waiting for the server"
 for _ in $(seq 1 60); do
-    if "$PREFIX/bin/mongosh" --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
+    if $MONGOSH --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
     sleep 2
 done
 
 echo "==> enabling the replica set (needed for transactions)"
-"$PREFIX/bin/mongosh" --quiet --eval '
+$MONGOSH --quiet --eval '
 try { rs.status() } catch (e) { rs.initiate({_id:"rs0", members:[{_id:0, host:"127.0.0.1:27017"}]}) }
 ' || true
 sleep 5
-"$PREFIX/bin/mongosh" --quiet --eval 'printjson(db.hello())' | head -12
+$MONGOSH --quiet --eval 'printjson(db.hello())' | head -12
 echo "==> $NAME is up"

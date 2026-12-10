@@ -1,0 +1,18 @@
+mongodb 8.0.38   database stressdb
+scenario analytics   workers 16   duration 1m0s
+
+               operation  count  errors  ops/s          p50          p95          p99max
+            order_insert     14       0    0.1      50.61ms     131.05ms     131.05ms131.05ms
+  order_star_join_report      2       2    0.0  120000.53ms  120000.53ms  120000.53ms120000.53ms
+     order_rollup_report      3       0    0.0   97022.06ms   97046.18ms   97046.18ms97046.18ms
+       order_window_rank      4       4    0.0  120001.20ms  120001.31ms  120001.31ms120001.31ms
+
+total 23 operations in 120.1s = 0.2 ops/s, 6 errors
+  error x1: connection(127.0.0.1:27017[-9]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48866->
+  error x1: connection(127.0.0.1:27017[-7]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48840->
+  error x1: connection(127.0.0.1:27017[-13]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48900-
+  error x1: connection(127.0.0.1:27017[-11]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48872-
+  error x1: connection(127.0.0.1:27017[-18]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48948-
+  error x1: connection(127.0.0.1:27017[-17]) incomplete read of message header: context deadline exceeded: read tcp 127.0.0.1:48946-
+
+wrote reports/mongodb-community/analytics.json

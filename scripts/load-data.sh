@@ -34,8 +34,12 @@ echo "==> importing documents"
 printf '%s\n' customers products tickets payments ledger logs orders |
     xargs -I{} -P "$PARALLEL" bash -c 'load_one {}'
 
+# mongoimport prints "0 document(s) failed to import" on success, so match a
+# non-zero count or a plain error line, not the word "failed".
 for f in /var/tmp/mi-*.log; do
-    if grep -qi 'error\|failed' "$f"; then echo "  problem in $f:"; tail -3 "$f"; exit 1; fi
+    if grep -qE '[1-9][0-9]* document\(s\) failed to import' "$f" || ! grep -q 'successfully' "$f"; then
+        echo "  problem in $f:"; tail -3 "$f"; exit 1
+    fi
 done
 
 echo "==> indexes"

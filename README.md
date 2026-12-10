@@ -16,12 +16,15 @@ The sibling project for the SQL engines is
 
 | System | Collection | Documents in the 15 GB set | Operations | What it stresses |
 |---|---|---|---|---|
-| Ticketing | `tickets` | 2M tickets with 4 embedded events each | open, agent queue, comment (`$push`), close, `$text` search, SLA report | embedded arrays, working set size, text index, day-group aggregation |
-| Payments | `payments`, `ledger` | 4M payments, 8M ledger rows | create with nested JSON, indexed path lookup, unindexed path scan, idempotent replay on a unique index, refund in a multi-document transaction, settlement report, `$unwind` of splits | nested documents, unique index, transactions on a replica set, money aggregation |
-| Logs | `logs` | 12M lines | `insertMany` of 50, recent errors, count by level, trace prefix search, retention delete | append-heavy writes, time index, regex on an index, large deletes |
-| Analytics | `orders`, `customers`, `products` | 8M orders, 1M customers, 200k products | order insert, `$lookup` star join, `$group` rollup, `$setWindowFields` rank | joins without a query planner to help, memory limits on blocking operators |
+| Ticketing | `tickets` | 3.2M tickets with 4 embedded events each | open, agent queue, comment (`$push`), close, `$text` search, SLA report | embedded arrays, working set size, text index, day-group aggregation |
+| Payments | `payments`, `ledger` | 6.4M payments, 12.8M ledger rows | create with nested JSON, indexed path lookup, unindexed path scan, idempotent replay on a unique index, refund in a multi-document transaction, settlement report, `$unwind` of splits | nested documents, unique index, transactions on a replica set, money aggregation |
+| Logs | `logs` | 19.2M lines | `insertMany` of 50, recent errors, count by level, trace prefix search, retention delete | append-heavy writes, time index, regex on an index, large deletes |
+| Analytics | `orders`, `customers`, `products` | 12.8M orders, 1M customers, 200k products | order insert, `$lookup` star join, `$group` rollup, `$setWindowFields` rank | joins without a query planner to help, memory limits on blocking operators |
 
 `mixed` runs all four at once with production-like weights.
+
+The committed set is 55.6M documents: 15.9 GB of document data and 17 GB of
+JSONL, which the default snappy compression stores in 8.9 GB including indexes.
 
 Two operations exist to be compared, not to be fast:
 
@@ -33,17 +36,19 @@ Two operations exist to be compared, not to be fast:
 
 ## Results so far
 
-**No run committed yet.** The MySQL suite in the sibling repository has its
-numbers; this one gets its own when the first engine run lands. The folder
-`reports/` will hold one folder per engine, and `RESULTS.md` is built from it by
-`scripts/compare.py`.
+MongoDB Community 8.0.38 is measured; Percona Server for MongoDB 8.0.38-16 is
+next. The full tables are in [RESULTS.md](RESULTS.md), built from
+`reports/<engine>/` by `scripts/compare.py`.
 
-Status:
-
-| Engine | Version planned | Run |
+| Engine | Version | Run |
 |---|---|---|
-| MongoDB Community Server | 8.0.x (same 8.0 line as Percona) | pending |
+| MongoDB Community Server | 8.0.38 | **done**: 0.7 ops/s overall, 35 client timeouts in the reports |
 | Percona Server for MongoDB | 8.0.38-16 | pending |
+
+The head line of the first run: point reads and writes stay at 3-7 ms, but six
+blocking operations (`$lookup` join, `$setWindowFields` rank, the SLA report,
+the split `$unwind`, the log level count) pass the 120 s client timeout on this
+4 vCPU host.
 
 The version pairing rule from the SQL project carries over: compare the **same
 8.0 line** on both sides. Percona also ships 8.3, which has no matching
