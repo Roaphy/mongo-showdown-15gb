@@ -70,13 +70,13 @@ can finish", not "how many users this server can serve".
 
 The five workload types tested (the data is 55.6M documents, 15.9 GB):
 
-| Workload type | Scenario(s) in this repo | What to measure (pass/fail) | Key parameters to test & tune (MongoDB) |
+| Workload type | Example systems for this workload (scenario in this repo) | What to measure (pass/fail) | Key parameters to test & tune (MongoDB) |
 |---|---|---|---|
-| Standard & Financial OLTP (normalized + JSON) | `ticket`, `payment` | P95 and P99 latency, TPS, lock wait time | `cacheSizeGB`, connection pool (`maxPoolSize`), text index, unique index on the idempotency key, write concern `majority` |
-| Append-Only / Ingestion (time-partitioned) | `log` | sustained inserts/s, checkpoint stall duration | index on the time field, index on the trace prefix, retention by collection per day, block compressor |
-| Read-Heavy / Search (`$text`) | part of `ticket` | P99 query time, cache hit ratio, index memory footprint | `cacheSizeGB`, text index on the search field |
-| OLAP / Batch Integration (wide tables, bulk) | `analytics` | total elapsed wall-clock time, temp/disk spill, sequential I/O | `cacheSizeGB`, 2-4 workers (not 16), pre-aggregated collection refreshed on a schedule |
-| HTAP / Mixed (live OLTP writes + heavy OLAP/JSON scans) | `mixed` | OLTP P99 degradation %, cache eviction rate | keep reports off the transactional primary, `cacheSizeGB`, read-replica routing |
+| Standard & Financial OLTP (normalized + JSON) | session store, ticketing, payments (`ticket`, `payment`) | P95 and P99 latency, TPS, lock wait time | `cacheSizeGB`, connection pool (`maxPoolSize`), text index, unique index on the idempotency key, write concern `majority` |
+| Append-Only / Ingestion (time-partitioned) | logs, events, metrics (`log`) | sustained inserts/s, checkpoint stall duration | index on the time field, index on the trace prefix, retention by collection per day, block compressor |
+| Read-Heavy / Search (`$text`) | product catalog search, knowledge base (part of `ticket`) | P99 query time, cache hit ratio, index memory footprint | `cacheSizeGB`, text index on the search field |
+| OLAP / Batch Integration (wide tables, bulk) | reporting, analytics (`analytics`) | total elapsed wall-clock time, temp/disk spill, sequential I/O | `cacheSizeGB`, 2-4 workers (not 16), pre-aggregated collection refreshed on a schedule |
+| HTAP / Mixed (live OLTP writes + heavy OLAP/JSON scans) | mixed production traffic (`mixed`) | OLTP P99 degradation %, cache eviction rate | keep reports off the transactional primary, `cacheSizeGB`, read-replica routing |
 
 Two operations exist to be compared, not to be fast: `payment_lookup_indexed`
 uses an indexed path, `payment_path_scan` uses a filter with no index. The gap
