@@ -16,8 +16,6 @@ directory, with a reboot in between.
 The sibling project for the SQL engines is
 [mysql-showdown-15gb](https://github.com/Roaphy/mysql-showdown-15gb).
 
----
-
 ## 1. The result in one table
 
 Both engines ran with their own default settings. 16 workers, 60 s per scenario.
@@ -67,7 +65,7 @@ can finish", not "how many users this server can serve".
 | Load | generated in 11 min, imported in 65-70 min, indexes in 25 min, per engine |
 | Run | 16 workers, 60 s per scenario, 5 scenarios, one fresh load and one reboot per engine |
 
-### The five workload types tested
+The five workload types tested (the data is 55.6M documents, 15.9 GB):
 
 One "operation" is not the same amount of work in each row. Compare a row across
 the two engines. Do not compare one row with another row. The numbers are in
@@ -179,7 +177,22 @@ engines side by side in `RESULTS.md`.
 4. Reboot between engines, so the page cache and the WiredTiger cache start cold.
 5. One change at a time. Repeat a config before you believe a small difference.
 
-## 7. Layout
+## 7. Server settings used
+
+The default `mongod.conf` plus `replSetName` is used for the comparison. See
+[PARAMETERS.md](PARAMETERS.md) for the defaults of both builds and the settings
+to look at.
+
+## 8. Versions
+
+| Engine | Version used | Note |
+|---|---|---|
+| MongoDB Community Server | 8.0.38 | official rhel93 tarball |
+| Percona Server for MongoDB | 8.0.38-16 | official ol9 RPM |
+
+Both engines share the 8.0 line, so their numbers are directly comparable.
+
+## 9. Layout
 
 ```
 cmd/mongostress/     load generator CLI
@@ -200,7 +213,7 @@ reports/             one folder per engine, one per parameter config
 | [engines/percona-server-mongodb-8.0.38-16.md](engines/percona-server-mongodb-8.0.38-16.md) | the same for Percona, plus the features only Percona has (encryption, Vault, KMIP, log redaction, hot backup) |
 | [DBA-GUIDE.md](DBA-GUIDE.md) | the runbook: install, load, run, read, and the mistakes that waste a day |
 
-## 8. Safety
+## 10. Safety
 
 - It only touches the `stressdb` database.
 - The load is real: millions of inserts, large deletes and full scans.
@@ -208,6 +221,6 @@ reports/             one folder per engine, one per parameter config
 - `install-mongo.sh` wipes `/var/lib/mongo` before it starts a server. Run it on a
   lab host only.
 
-## License
+## 11. License
 
 MIT, see `LICENSE`.
