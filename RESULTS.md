@@ -41,6 +41,36 @@ setting in `PARAMETERS.md` with a measured effect.
 Every error is a client timeout (`context deadline exceeded`) when one operation
 passes the 120 s limit. The server keeps working after the client gives up.
 
+## Decision gates
+
+This is the standard pass/fail table from a database stress-test report. Each row
+has a target, the result this test produced, and a status. A row marked **not
+measured** means exactly that: this suite does not run that test, so no value is
+invented for it.
+
+| Final decision metric | Target threshold | Percona 8.0.38-16 | MongoDB 8.0.38 | Status |
+|---|---|---:|---:|---|
+| Max sustainable throughput (whole run, 16 workers) | your target, e.g. 1,000 ops/s | **1.5 ops/s** | **0.7 ops/s** | **fails a 1,000 ops/s gate** |
+| Tail latency p95, point operations | under 150 ms | `ticket_open` **18 ms**, `ticket_comment` 21 ms | `ticket_open` 48 ms, `ticket_comment` 45 ms | **pass** |
+| Tail latency p95, with the blocking reports included | under 150 ms | `ticket_sla_report` **54,331 ms** | `ticket_sla_report` 120,001 ms (timeout) | **fails** |
+| Error rate, whole run | under 0.1% | **3.0%** (28 of 935) | **7.0%** (35 of 501) | **fails** |
+| Error rate, point operations only | under 0.1% | **0%** | **0%** | **pass** |
+| Breaking point headroom (peak load vs breaking load) | at least 2.0x | not measured | not measured | **not tested** |
+| Post-stress auto-recovery | under 60 s | not measured | not measured | **not tested** |
+
+How to read it:
+
+- Every error in this table is a **client timeout** at 120 s, not a server error.
+  The error rate is therefore a statement about how slow the reports are, not
+  about data loss.
+- Throughput of 0.7-1.5 ops/s is not a TPS capacity number. One operation here
+  can be a 4 ms insert or a 54 s report, and the run waits for both. A real
+  "max sustainable throughput" gate needs a write-only run that steps the worker
+  count up (4, 8, 16, 32) until latency or errors break.
+- The two **not tested** rows need one extra scenario each: a ramp to breaking
+  point, and a timer that starts when the load stops and ends when p95 is back
+  to the idle value. Neither is in this suite, so neither is claimed.
+
 ## What the numbers say
 
 **1. The engine with the bigger cache finishes the ticket report; the other one does not.**
