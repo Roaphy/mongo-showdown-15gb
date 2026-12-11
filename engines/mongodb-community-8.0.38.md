@@ -5,9 +5,6 @@ This page is for one build only: the official MongoDB Community Server tarball
 `/usr/local/mongodb-community`, single-node replica set `rs0`, 15.9 GB of
 documents on a 4 vCPU / 7.5 GB host.
 
-The other engine has its own page:
-[percona-server-mongodb-8.0.38-16.md](percona-server-mongodb-8.0.38-16.md).
-
 Rules for this page:
 
 - A setting appears only if it can change performance, disk use or safety.

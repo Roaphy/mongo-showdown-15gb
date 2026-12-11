@@ -4,9 +4,6 @@ This page is for one build only: the official Percona `ol9` RPM of Percona Serve
 for MongoDB 8.0.38-16, unpacked to `/usr/local/percona-mongodb`, single-node
 replica set `rs0`, 15.9 GB of documents on a 4 vCPU / 7.5 GB host.
 
-The other engine has its own page:
-[mongodb-community-8.0.38.md](mongodb-community-8.0.38.md).
-
 Rules for this page:
 
 - A setting appears only if it can change performance, disk use or safety.
