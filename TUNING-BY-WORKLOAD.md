@@ -15,6 +15,9 @@ Rules for this page:
 Defaults for both builds are in [PARAMETERS.md](PARAMETERS.md). Engine numbers
 are in [RESULTS.md](RESULTS.md).
 
+Marks: **bold** = the best value in that row, 🟢 = meets the target, 🔴 = fails
+it, ⚪ = not tested. Bold on its own only means "best here".
+
 ---
 
 ## The one setting that matters: the WiredTiger cache

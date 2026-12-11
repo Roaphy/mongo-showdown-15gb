@@ -17,6 +17,9 @@ Rules for this page:
   above the noise.
 - "No change" means: leave it where the build put it.
 
+Marks: **bold** = the best value in that row, 🟢 = a proven gain or a pass,
+🔴 = a loss or a fail, ⚪ = not tested.
+
 ## What this build did under load
 
 16 workers, 60 s per scenario, default `mongod.conf` plus `replSetName`.

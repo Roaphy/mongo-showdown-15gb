@@ -17,6 +17,14 @@ Same documents, same indexes, same generator for every engine. Times are millise
 - **errors** — operations that failed, or that the client stopped with its own
   limit (120 s in these runs). The server keeps working after a client timeout.
 
+Marks used in every table here:
+
+- **Bold** — the best value in that row. It is not always a pass: on a row where
+  both engines fail, bold marks the less bad one.
+- 🟢 — meets the target in that row.
+- 🔴 — fails the target in that row.
+- ⚪ — no test, so no result.
+
 Example: `p50 4 ms, p95 48 ms` means a normal call takes 4 ms, but one call in 20
 takes 48 ms or more. A row with `p50 53,555 ms` is one report that takes about
 54 seconds for half of its calls.
@@ -69,14 +77,14 @@ best engine reached here?
 
 | Metric | Target: best measured on this host | Percona 8.0.38-16 | MongoDB 8.0.38 | Status |
 |---|---|---:|---:|---|
-| Throughput, whole run, 16 workers | **at least 1.5 ops/s** | **1.5, pass** | 0.7 | only Percona passes |
-| p95 of a point write | **at most 18 ms** | **18, pass** (`ticket_comment` 21 ms) | 48 ms | only Percona passes |
-| p95 of the ticket report | **at most 54,331 ms** | **54,331, pass** | over the 120,000 ms client cap | only Percona passes |
-| Error rate, whole run | **at most 3.0%** | **3.0%, pass** (28 of 935) | 7.0% (35 of 501) | only Percona passes |
-| Error rate, point operations | **0%** | 0 | 0 | pass on both |
-| Durability of a write | **defined:** default write concern on a replica set is `{w:"majority"}`, and the WiredTiger journal is always on since 6.1. Drivers also retry a write once by default, so a write error that reaches the client comes after a retry | majority | majority | **pass** |
-| Throughput headroom (double the workers) | **at least 2.0x** | not measured | not measured | **not tested** |
-| Recovery after the load stops | **under 5 s** | not measured | not measured | **not tested** |
+| Throughput, whole run, 16 workers | at least 1.5 ops/s | **1.5** | 0.7 | 🔴 only Percona reaches it |
+| p95 of a point write | at most 18 ms | **18** (`ticket_comment` 21 ms) | 48 ms | 🔴 only Percona reaches it |
+| p95 of the ticket report | at most 54,331 ms | **54,331** | over the 120,000 ms client cap | 🔴 only Percona reaches it |
+| Error rate, whole run | at most 3.0% | **3.0%** (28 of 935) | 7.0% (35 of 501) | 🔴 only Percona reaches it |
+| Error rate, point operations | 0% | **0** | **0** | 🟢 both reach it |
+| Durability of a write | must be `majority`, the default on a replica set; the journal is always on since 6.1 | **majority** | **majority** | 🟢 both reach it |
+| Throughput headroom (double the workers) | at least 2.0x | not measured | not measured | ⚪ not tested |
+| Recovery after the load stops | under 5 s | not measured | not measured | ⚪ not tested |
 
 How to read it:
 
