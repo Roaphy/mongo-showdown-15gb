@@ -6,8 +6,9 @@ the same `mongostress` binary, and it measures whether the change helps.
 
 The rule is the same as in the SQL project: a setting is only written here as an
 improvement when the tested value **differs from the official default** and the
-stress test shows a gain larger than the noise on this host. A value that already
-is the default cannot help, so it is listed as "no change needed".
+stress test shows a gain larger than the difference between two runs of the same
+test on this host (30-75%, see the repeat row below). A value that already is the
+default cannot help, so it is listed as "no change needed".
 
 One page per engine, with the settings to look at and a recommendation for each:
 [engines/mongodb-community-8.0.38.md](engines/mongodb-community-8.0.38.md) and
@@ -94,13 +95,23 @@ Percona Server for MongoDB 8.0.38-16, 15.9 GB dataset, 8 workers, 40 s per
 scenario, one restart per config. Numbers are ops/s, and errors are client
 timeouts.
 
+**How to read the Reading column**
+
+- **starting point** — the base file with no change. Every other row is compared
+  to it.
+- **cannot tell** — the change is smaller than the difference between two runs of
+  the same file. Row `05-repeat` measures that difference: the same file, run
+  twice, lost 75%, because one report either ends inside the 60 s client cap or
+  does not.
+- **no change** — the numbers came out identical.
+
 | Config | Change against the base file | ticket | log | Reading |
 |---|---|---:|---:|---|
-| `00-baseline` | none | 5.9 | 0.8 | reference |
+| `00-baseline` | none | 5.9 | 0.8 | starting point |
 | `05-repeat` | **none, a second run of the same file** | 1.5 | 0.8 | **repeatability check: -75%** |
-| `10-cache-4g` | cache 3.25 GB -> 4 GB | 7.5 | 0.3 | inside the repeat spread |
-| `20-block-none` | block compression snappy -> none | 2.8 | 1.1 | inside the repeat spread |
-| `30-block-zstd` | block compression snappy -> zstd | 4.1 | 0.5 | inside the repeat spread |
+| `10-cache-4g` | cache 3.25 GB -> 4 GB | 7.5 | 0.3 | cannot tell |
+| `20-block-none` | block compression snappy -> none | 2.8 | 1.1 | cannot tell |
+| `30-block-zstd` | block compression snappy -> zstd | 4.1 | 0.5 | cannot tell |
 | `40-journal-none` | journal compression snappy -> none | 6.2 | 0.9 | no change |
 
 **The repeat run decides what the table can say.** The same file, unchanged, gave

@@ -13,8 +13,8 @@ Rules for this page:
 - A setting appears only if it can change performance, disk use or safety.
 - The default column is the value on **this build**, checked with `mongod --help`
   and `db.adminCommand({getParameter:1,...})`, not copied from a blog post.
-- A value is called a gain only when the stress test on this host showed it,
-  above the noise.
+- A value is called a gain only when the stress test on this host showed it, and
+  the gain is bigger than the difference between two runs of the same test.
 - "No change" means: leave it where the build put it.
 
 Marks: **bold** = the best value in that row.

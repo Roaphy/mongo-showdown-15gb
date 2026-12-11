@@ -73,7 +73,7 @@ level, trace prefix search, retention delete.
 | Index on the time field | yes | the recent-errors query reads the tail of the collection |
 | Index or prefix on the trace field | yes | the trace search is 2-3 ms with an index |
 | Retention | a delete by range, or a collection per day | the range delete of old lines is the slowest log operation we measured |
-| `blockCompressor` | leave `snappy` | the default; `zstd` was inside the noise on this host, and it costs CPU |
+| `blockCompressor` | leave `snappy` | the default; this test cannot tell `zstd` from `snappy` on this host, and it costs CPU |
 
 ## Analytics and reporting
 
@@ -115,7 +115,8 @@ Every line below was tested or checked against the 8.0 manual:
 
 ## Where the test is weak
 
-The parameter sweep on one config per change found nothing above the noise: the
+The parameter sweep on one config per change found nothing bigger than the
+run-to-run difference: the
 same baseline ran at 5.9 and 1.5 ops/s on `ticket` (a 75% spread), so no storage
 setting can be ranked on this host. The cache test above is the exception,
 because 3.25 GB against 1 GB is far outside that spread.
