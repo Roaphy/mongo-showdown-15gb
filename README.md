@@ -90,6 +90,10 @@ between them is the real cost of an unplanned query on your data.
 - **The parameter sweep found nothing to tune.** The same config twice differed
   by 75% on ticket, so no storage setting in that test is recommended. The page
   that lists the defaults of both builds is [PARAMETERS.md](PARAMETERS.md).
+- **Which setting to look at for your project type:**
+  [TUNING-BY-WORKLOAD.md](TUNING-BY-WORKLOAD.md) gives one section per workload
+  (session store, payments, logs, analytics, mixed) with the setting, the value
+  and the measured reason, plus the lines that must not go into `mongod.conf`.
 - **This is one workload on one host.** It does not measure replication, elections,
   backup time, index build time or memory footprint at scale.
 
@@ -177,6 +181,7 @@ reports/             one folder per engine, one per parameter config
 |---|---|
 | [RESULTS.md](RESULTS.md) | every number, per scenario and per operation |
 | [PARAMETERS.md](PARAMETERS.md) | defaults of both builds, with the manual page for each, and what the sweep measured |
+| [TUNING-BY-WORKLOAD.md](TUNING-BY-WORKLOAD.md) | which setting to change for your project type, and which lines never to add |
 | [DBA-GUIDE.md](DBA-GUIDE.md) | the runbook: install, load, run, read, and the mistakes that waste a day |
 
 ## 8. Safety
