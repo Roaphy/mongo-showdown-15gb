@@ -108,7 +108,7 @@ timeouts.
 - **No change** — the numbers came out identical.
 - **Gain; needs a second test** — the row moved more than the spread.
 
-| Config | Change against the base file | ticket | log | Result |
+| Config | Change against the base file | `ticket` ops/s | `log` ops/s | Result |
 |---|---|---:|---:|---|
 | `00-baseline` | none | 5.9 | 0.8 | Reference |
 | `05-repeat` | **none, a second run of the same file** | 1.5 | 0.8 | **Repeatability check: -75%** |
