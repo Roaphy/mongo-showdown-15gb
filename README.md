@@ -93,6 +93,11 @@ are in [TUNING-BY-WORKLOAD.md](TUNING-BY-WORKLOAD.md).
 
 ## 4. Read the result honestly
 
+- **ops/s** — operations per second. It is the number of operations the run
+  finished, divided by the time it took. One operation is one call of the
+  scenario: an insert, a lookup, a search or a report. A scenario's ops/s is set
+  by its slowest operation, so a high number means the blocking report finished,
+  not that the server is idle.
 - **One run per engine.** The SQL project measured a 30% spread between two runs
   of the same config on this host. The ticket gap here is 4x, far above that, so
   the direction is safe. A 10% difference would not be.
