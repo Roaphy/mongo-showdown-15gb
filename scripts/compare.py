@@ -16,6 +16,18 @@ ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
 SCENARIOS = ["ticket", "payment", "log", "analytics", "mixed"]
 
+# Written into RESULTS.md so a regenerated page keeps the explanation.
+LEGEND = [
+    "## How to read these numbers",
+    "",
+    "- **ops/s** - operations per second: the operations the run finished, divided by the time it took. One operation is one call of the scenario.",
+    "- **p50** - the median. Half of the operations were faster than this value and half were slower. It is the speed a typical user gets.",
+    "- **p95** - 95 of every 100 operations were faster than this value. One call in 20 was slower. Use this number for a service level.",
+    "- **p99** - 99 of every 100 operations were faster. It shows the slow outliers that still happen often.",
+    "- **max** - the single slowest operation in the whole run.",
+    "- **errors** - operations that failed, or that the client stopped with its own limit (120 s in these runs). The server keeps working after a client timeout.",
+]
+
 
 def main() -> int:
     engines = sorted(p for p in REPORTS.iterdir() if p.is_dir() and p.name != "params") if REPORTS.is_dir() else []
@@ -36,6 +48,8 @@ def main() -> int:
 
     out = ["# Mongo stress test results", ""]
     out.append("Same documents, same indexes, same generator for every engine. Times are milliseconds, throughput is operations per second.")
+    out.append("")
+    out.extend(LEGEND)
     out.append("")
 
     out.append("## Run settings")
