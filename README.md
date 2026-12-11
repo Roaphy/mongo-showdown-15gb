@@ -20,13 +20,17 @@ The sibling project for the SQL engines is
 
 Both engines ran with their own default settings. 16 workers, 60 s per scenario.
 
-| Scenario | MongoDB Community 8.0.38 | Percona Server for MongoDB 8.0.38-16 |
-|---|---:|---:|
+| | MongoDB Community 8.0.38 | Percona Server for MongoDB 8.0.38-16 |
+|---|---|---|
 | ticket | 1.9 ops/s, 9 timeouts | **7.5 ops/s, 0 timeouts** |
 | payment | 0.7 ops/s | **1.1 ops/s** |
 | log | 0.4 ops/s | 0.5 ops/s |
 | analytics | 0.2 ops/s | 0.2 ops/s |
 | mixed | 0.3 ops/s | 0.3 ops/s |
+
+In every table of this project: **bold** = the best value in that row. Bold alone
+means "best here", so on a row where every engine fails the target, the bold
+value is only the least bad.
 
 A timeout means the operation ran longer than the 120 s client limit. The server
 keeps working after the client gives up, so a timeout is a report that is too
