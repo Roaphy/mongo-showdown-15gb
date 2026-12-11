@@ -99,24 +99,23 @@ Percona Server for MongoDB 8.0.38-16, 15.9 GB dataset, 8 workers, 40 s per
 scenario, one restart per config. Numbers are ops/s, and errors are client
 timeouts.
 
-**How to read the Reading column**
+**How to read the Result column**
 
-- **starting point** — the base file with no change. Every other row is compared
-  to it.
-- **cannot tell** — the change is smaller than the difference between two runs of
-  the same file. Row `05-repeat` measures that difference: the same file, run
-  twice, lost 75%, because one report either ends inside the 60 s client cap or
-  does not.
-- **no change** — the numbers came out identical.
+- **Reference** — the base file with no change. Every other row is compared to it.
+- **No gain** — the difference is smaller than the run-to-run spread. Row
+  `05-repeat` measures that spread: the same file, run twice, lost 75%, because
+  one report either ends inside the 60 s client cap or does not.
+- **No change** — the numbers came out identical.
+- **Gain; needs a second test** — the row moved more than the spread.
 
-| Config | Change against the base file | ticket | log | Reading |
+| Config | Change against the base file | ticket | log | Result |
 |---|---|---:|---:|---|
-| `00-baseline` | none | 5.9 | 0.8 | starting point |
-| `05-repeat` | **none, a second run of the same file** | 1.5 | 0.8 | **repeatability check: -75%** |
-| `10-cache-4g` | cache 3.25 GB -> 4 GB | 7.5 | 0.3 | cannot tell |
-| `20-block-none` | block compression snappy -> none | 2.8 | 1.1 | cannot tell |
-| `30-block-zstd` | block compression snappy -> zstd | 4.1 | 0.5 | cannot tell |
-| `40-journal-none` | journal compression snappy -> none | 6.2 | 0.9 | no change |
+| `00-baseline` | none | 5.9 | 0.8 | Reference |
+| `05-repeat` | **none, a second run of the same file** | 1.5 | 0.8 | **Repeatability check: -75%** |
+| `10-cache-4g` | cache 3.25 GB -> 4 GB | 7.5 | 0.3 | No gain |
+| `20-block-none` | block compression snappy -> none | 2.8 | 1.1 | No gain |
+| `30-block-zstd` | block compression snappy -> zstd | 4.1 | 0.5 | No gain |
+| `40-journal-none` | journal compression snappy -> none | 6.2 | 0.9 | No change |
 
 **The repeat run decides what the table can say.** The same file, unchanged, gave
 5.9 ops/s on ticket and then 1.5: a 75% spread, because the ticket scenario is

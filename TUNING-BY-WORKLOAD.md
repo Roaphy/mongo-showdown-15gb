@@ -82,7 +82,7 @@ level, trace prefix search, retention delete.
 | Index on the time field | yes | the recent-errors query reads the tail of the collection |
 | Index or prefix on the trace field | yes | the trace search is 2-3 ms with an index |
 | Retention | a delete by range, or a collection per day | the range delete of old lines is the slowest log operation we measured |
-| `blockCompressor` | leave `snappy` | the default; this test cannot tell `zstd` from `snappy` on this host, and it costs CPU |
+| `blockCompressor` | leave `snappy` | the default; this test shows no gain from `zstd` over `snappy` on this host, and `zstd` costs CPU |
 
 ## Analytics and reporting
 
