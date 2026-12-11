@@ -14,7 +14,7 @@ generator, same server settings, one engine at a time, from an empty data
 directory, with a reboot in between.
 
 The sibling project for the SQL engines is
-[sql-showdown-15gb](https://github.com/Roaphy/sql-showdown-15gb).
+[mysql-showdown-15gb](https://github.com/Roaphy/mysql-showdown-15gb).
 
 ---
 
