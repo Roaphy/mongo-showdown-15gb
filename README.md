@@ -27,7 +27,7 @@ Both engines ran with their own default settings. 16 workers, 60 s per scenario.
 | log | 0.4 ops/s | 0.5 ops/s |
 | analytics | 0.2 ops/s | 0.2 ops/s |
 | mixed | 0.3 ops/s | 0.3 ops/s |
-| Client timeouts, whole run | 35 | 28 |
+| Operations that timed out (whole run) | 35 | 28 |
 
 In every table of this project: **bold** = the best value in that row. Bold alone
 means "best here", so on a row where every engine fails the target, the bold
@@ -35,7 +35,8 @@ value is only the least bad.
 
 A timeout means the operation ran longer than the 120 s client limit. The server
 keeps working after the client gives up, so a timeout is a report that is too
-slow for a request path, not a crash.
+slow for a request path, not a crash. The 'Operations that timed out (whole run)'
+row counts them across all scenarios.
 
 Full tables, per operation and per percentile: [RESULTS.md](RESULTS.md).
 
