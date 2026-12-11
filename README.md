@@ -182,6 +182,8 @@ reports/             one folder per engine, one per parameter config
 | [RESULTS.md](RESULTS.md) | every number, per scenario and per operation |
 | [PARAMETERS.md](PARAMETERS.md) | defaults of both builds, with the manual page for each, and what the sweep measured |
 | [TUNING-BY-WORKLOAD.md](TUNING-BY-WORKLOAD.md) | which setting to change for your project type, and which lines never to add |
+| [engines/mongodb-community-8.0.38.md](engines/mongodb-community-8.0.38.md) | MongoDB Community: every setting that matters, its default on this build, our measurement, and what to do |
+| [engines/percona-server-mongodb-8.0.38-16.md](engines/percona-server-mongodb-8.0.38-16.md) | the same for Percona, plus the features only Percona has (encryption, Vault, KMIP, log redaction, hot backup) |
 | [DBA-GUIDE.md](DBA-GUIDE.md) | the runbook: install, load, run, read, and the mistakes that waste a day |
 
 ## 8. Safety
