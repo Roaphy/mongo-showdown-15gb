@@ -43,33 +43,39 @@ passes the 120 s limit. The server keeps working after the client gives up.
 
 ## Decision gates
 
-This is the standard pass/fail table from a database stress-test report. Each row
-has a target, the result this test produced, and a status. A row marked **not
-measured** means exactly that: this suite does not run that test, so no value is
-invented for it.
+No MongoDB or Percona manual publishes a throughput target, a p95 target or an
+error-rate target. Those come from your own service level. This table separates
+what the **official documentation defines** (durability, timeouts, defaults) from
+what **this run measured**. The gate column is your SLO.
 
-| Final decision metric | Target threshold | Percona 8.0.38-16 | MongoDB 8.0.38 | Status |
+| Metric | What the official documentation defines | Percona 8.0.38-16 | MongoDB 8.0.38 | Gate |
 |---|---|---:|---:|---|
-| Max sustainable throughput (whole run, 16 workers) | your target, e.g. 1,000 ops/s | **1.5 ops/s** | **0.7 ops/s** | **fails a 1,000 ops/s gate** |
-| Tail latency p95, point operations | under 150 ms | `ticket_open` **18 ms**, `ticket_comment` 21 ms | `ticket_open` 48 ms, `ticket_comment` 45 ms | **pass** |
-| Tail latency p95, with the blocking reports included | under 150 ms | `ticket_sla_report` **54,331 ms** | `ticket_sla_report` 120,001 ms (timeout) | **fails** |
-| Error rate, whole run | under 0.1% | **3.0%** (28 of 935) | **7.0%** (35 of 501) | **fails** |
-| Error rate, point operations only | under 0.1% | **0%** | **0%** | **pass** |
-| Breaking point headroom (peak load vs breaking load) | at least 2.0x | not measured | not measured | **not tested** |
-| Post-stress auto-recovery | under 60 s | not measured | not measured | **not tested** |
+| Throughput, whole run, 16 workers | **no target.** No manual sets a throughput goal | 1.5 ops/s | 0.7 ops/s | your SLO |
+| p95 of a point write | **no target.** A percentile is a client statistic. The server and FTDC keep the raw operation times | `ticket_open` 18 ms, `ticket_comment` 21 ms | `ticket_open` 48 ms, `ticket_comment` 45 ms | your SLO |
+| p95 of the ticket report | **no target** | `ticket_sla_report` 54,331 ms | 120,001 ms, our client cap | your SLO |
+| Error rate | **no target.** A timeout here is our client cap of 120 s. The official driver defaults are `socketTimeoutMS: 0` (no client timeout), `serverSelectionTimeoutMS: 30000` and `maxPoolSize: 100` | 3.0% (28 of 935) | 7.0% (35 of 501) | your SLO |
+| Durability of a write | **defined:** default write concern on a replica set is `{w:"majority"}`, and the WiredTiger journal is always on since 6.1. Drivers also retry a write once by default, so a write error that reaches the client comes after a retry | majority | majority | **pass** |
+| Breaking point headroom | **no definition.** No manual states a headroom ratio | not measured | not measured | not tested |
+| Post-stress recovery time | **no target.** WiredTiger recovers from its journal and the server re-joins the set, but no manual promises a duration | not measured | not measured | not tested |
 
-How to read it:
+Why the earlier 1,000 ops/s, 150 ms, 0.1% and 2.0x rows are gone: those are house
+numbers, not documentation. What the measured rows do say:
 
-- Every error in this table is a **client timeout** at 120 s, not a server error.
-  The error rate is therefore a statement about how slow the reports are, not
-  about data loss.
-- Throughput of 0.7-1.5 ops/s is not a TPS capacity number. One operation here
-  can be a 4 ms insert or a 54 s report, and the run waits for both. A real
-  "max sustainable throughput" gate needs a write-only run that steps the worker
-  count up (4, 8, 16, 32) until latency or errors break.
-- The two **not tested** rows need one extra scenario each: a ramp to breaking
-  point, and a timer that starts when the load stops and ends when p95 is back
-  to the idle value. Neither is in this suite, so neither is claimed.
+- Throughput of 0.7-1.5 ops/s is not a capacity number. One operation here can be
+  a 4 ms insert or a 54 s report, and the run waits for both.
+- Every error is a **client timeout** at 120 s, not a server error, and the
+  driver retries a write once before it reports one. Point operations alone had
+  **0 errors** on both engines.
+- The two **not tested** rows need one extra scenario each: a write-only ramp to
+  breaking point, and a timer from load stop to idle p95. Neither is in this
+  suite, so neither is claimed.
+
+Sources for the "defined" rows:
+
+- Default read and write concern: <https://www.mongodb.com/docs/v8.0/reference/mongodb-defaults/>
+- WiredTiger journal and recovery: <https://www.mongodb.com/docs/v8.0/core/wiredtiger/>
+- Driver connection options (`serverSelectionTimeoutMS` 30000, `maxPoolSize` 100, `socketTimeoutMS` 0): <https://www.mongodb.com/docs/drivers/node/current/connect/connection-options>
+- Retryable writes, on by default: <https://www.mongodb.com/docs/v8.0/core/retryable-writes/>
 
 ## What the numbers say
 
