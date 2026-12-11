@@ -38,7 +38,8 @@ waiting at 30 s, so any query over 30 s is already too slow for production. The
 server keeps working after the client stops waiting. A timeout is a slow report,
 not a crash. Only the ticket row shows a count: ticket_sla_report is the heavy
 report. The other scenarios finish in time. The 'Operations that timed out (whole
-run)' row counts them at the 120 s limit. To count at 30 s, re-run with
+run)' row counts them at the 120 s limit: 35 on MongoDB Community, 28 on
+Percona. All come from the ticket scenario. To count at 30 s, re-run with
 `-op-timeout 30s`.
 
 Full tables, per operation and per percentile: [RESULTS.md](RESULTS.md).
