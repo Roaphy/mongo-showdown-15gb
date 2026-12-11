@@ -82,6 +82,24 @@ Two operations exist to be compared, not to be fast: `payment_lookup_indexed`
 uses an indexed path, `payment_path_scan` uses a filter with no index. The gap
 between them is the real cost of an unplanned query on your data.
 
+### How each scenario maps to a workload type
+
+The five workload types below come from the workload + data type stress matrix.
+Each scenario in this repo is one of them. Use the "What to measure" column as
+your pass/fail list, and the "Key parameters" column as the first settings to
+change. The numbers are in section 1 of this page.
+
+| Scenario | Workload type | What to measure (pass/fail) | Key parameters to test & tune (MongoDB) |
+|---|---|---|---|
+| `ticket` | Standard & Financial OLTP, plus Read-Heavy / Search (`$text`) | P95 and P99 latency, TPS, lock wait time | `cacheSizeGB`, connection pool (`maxPoolSize`), text index on the search field |
+| `payment` | Standard & Financial OLTP (JSON) | P95 and P99 latency, TPS, deadlock rate | unique index on the idempotency key, write concern `majority`, `cacheSizeGB` |
+| `log` | Append-Only / Ingestion (time-partitioned) | sustained inserts/s, redo/checkpoint stall duration | index on the time field, index on the trace prefix, retention by collection per day, block compressor |
+| `analytics` | OLAP / Batch Integration (wide tables, bulk) | total elapsed wall-clock time, temp/disk spill, sequential I/O | `cacheSizeGB`, 2-4 workers (not 16), pre-aggregated collection refreshed on a schedule |
+| `mixed` | HTAP / Mixed (live OLTP writes + heavy OLAP/JSON scans) | OLTP P99 degradation %, cache eviction rate | keep reports off the transactional primary, `cacheSizeGB`, read-replica routing |
+
+`analytics` is the warehouse alone, with no application writes. `mixed` runs all
+four systems at once, so its rate is lower by design.
+
 ## 4. Read the result honestly
 
 - **One run per engine.** The SQL project measured a 30% spread between two runs
