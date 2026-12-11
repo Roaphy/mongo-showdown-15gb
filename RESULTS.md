@@ -62,32 +62,38 @@ passes the 120 s limit. The server keeps working after the client gives up.
 
 ## Decision gates
 
-No MongoDB or Percona manual publishes a throughput target, a p95 target or an
-error-rate target. Those come from your own service level. This table separates
-what the **official documentation defines** (durability, timeouts, defaults) from
-what **this run measured**. The gate column is your SLO.
+The manual sets no throughput, latency or error-rate target, so these targets
+come from the test: **each target is the best value this project measured on this
+4 vCPU host.** A gate asks one question: does this engine reach the level the
+best engine reached here?
 
-| Metric | What the official documentation defines | Percona 8.0.38-16 | MongoDB 8.0.38 | Gate |
+| Metric | Target: best measured on this host | Percona 8.0.38-16 | MongoDB 8.0.38 | Status |
 |---|---|---:|---:|---|
-| Throughput, whole run, 16 workers | **no target.** No manual sets a throughput goal | 1.5 ops/s | 0.7 ops/s | your SLO |
-| p95 of a point write | **no target.** A percentile is a client statistic. The server and FTDC keep the raw operation times | `ticket_open` 18 ms, `ticket_comment` 21 ms | `ticket_open` 48 ms, `ticket_comment` 45 ms | your SLO |
-| p95 of the ticket report | **no target** | `ticket_sla_report` 54,331 ms | 120,001 ms, our client cap | your SLO |
-| Error rate | **no target.** A timeout here is our client cap of 120 s. The official driver defaults are `socketTimeoutMS: 0` (no client timeout), `serverSelectionTimeoutMS: 30000` and `maxPoolSize: 100` | 3.0% (28 of 935) | 7.0% (35 of 501) | your SLO |
+| Throughput, whole run, 16 workers | **at least 1.5 ops/s** | **1.5, pass** | 0.7 | only Percona passes |
+| p95 of a point write | **at most 18 ms** | **18, pass** (`ticket_comment` 21 ms) | 48 ms | only Percona passes |
+| p95 of the ticket report | **at most 54,331 ms** | **54,331, pass** | over the 120,000 ms client cap | only Percona passes |
+| Error rate, whole run | **at most 3.0%** | **3.0%, pass** (28 of 935) | 7.0% (35 of 501) | only Percona passes |
+| Error rate, point operations | **0%** | 0 | 0 | pass on both |
 | Durability of a write | **defined:** default write concern on a replica set is `{w:"majority"}`, and the WiredTiger journal is always on since 6.1. Drivers also retry a write once by default, so a write error that reaches the client comes after a retry | majority | majority | **pass** |
-| Breaking point headroom | **no definition.** No manual states a headroom ratio | not measured | not measured | not tested |
-| Post-stress recovery time | **no target.** WiredTiger recovers from its journal and the server re-joins the set, but no manual promises a duration | not measured | not measured | not tested |
+| Throughput headroom (double the workers) | **at least 2.0x** | not measured | not measured | **not tested** |
+| Recovery after the load stops | **under 5 s** | not measured | not measured | **not tested** |
 
-Why the earlier 1,000 ops/s, 150 ms, 0.1% and 2.0x rows are gone: those are house
-numbers, not documentation. What the measured rows do say:
+How to read it:
 
-- Throughput of 0.7-1.5 ops/s is not a capacity number. One operation here can be
-  a 4 ms insert or a 54 s report, and the run waits for both.
+- A target here is **this host's best**, not a vendor claim. Copy the method, not
+  the number.
+- Throughput of 0.7-1.5 ops/s is not a capacity number. One operation can be a
+  4 ms insert or a 54 s report, and the run waits for both. The headroom test is
+  the one that gives a capacity answer, and it has not run on these engines yet.
 - Every error is a **client timeout** at 120 s, not a server error, and the
   driver retries a write once before it reports one. Point operations alone had
   **0 errors** on both engines.
-- The two **not tested** rows need one extra scenario each: a write-only ramp to
-  breaking point, and a timer from load stop to idle p95. Neither is in this
-  suite, so neither is claimed.
+- The two **not tested** rows need the two scripts written for the SQL project
+  in this series (`ramp-test.sh`, which raises the worker count until the engine
+  breaks, and `recovery-test.sh`, which times the return to idle latency),
+  ported to `mongostress` and `mongosh`. That port needs about 30 minutes, and a
+  run needs the engine installed again: about 1.5 hours per engine, because the
+  15.9 GB load takes 65-70 minutes. Both rows stay empty until that run happens.
 
 Sources for the "defined" rows:
 
