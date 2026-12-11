@@ -17,8 +17,7 @@ Rules for this page:
   above the noise.
 - "No change" means: leave it where the build put it.
 
-Marks: **bold** = the best value in that row, 🟢 = a proven gain or a pass,
-🔴 = a loss or a fail, ⚪ = not tested.
+Marks: **bold** = the best value in that row.
 
 ## What this build did under load
 
