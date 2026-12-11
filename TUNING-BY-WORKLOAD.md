@@ -13,7 +13,16 @@ Rules for this page:
   own host.
 
 Defaults for both builds are in [PARAMETERS.md](PARAMETERS.md). Engine numbers
-are in [RESULTS.md](RESULTS.md).
+are in [RESULTS.md](RESULTS.md). The workload types are defined in
+[README.md](README.md) ("The five workload types tested").
+
+| Workload type | Section below |
+|---|---|
+| Standard & Financial OLTP (normalized + JSON) | Session store, ticketing, write-heavy document traffic; Payments and transactions |
+| Append-Only / Ingestion (time-partitioned) | Logs and append-heavy writes |
+| Read-Heavy / Search (`$text`) | inside "Session store, ticketing, write-heavy document traffic" (the text index) |
+| OLAP / Batch Integration (wide tables, bulk) | Analytics and reporting |
+| HTAP / Mixed (live OLTP writes + heavy OLAP/JSON scans) | Mixed production traffic |
 
 Marks: **bold** = the best value in that row. Bold on its own only means "best
 here".

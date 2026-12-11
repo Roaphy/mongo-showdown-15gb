@@ -10,6 +10,9 @@ payments (nested objects, unique index, multi-document transactions), logs
 (append-heavy, time queries, retention delete) and analytics (`$lookup`,
 `$group`, `$setWindowFields`).
 
+The five workload types these cover are listed in [README.md](README.md)
+("The five workload types tested").
+
 It does not measure replication lag, elections, oplog size or backup time. It is
 one workload on one host, not a sizing tool.
 

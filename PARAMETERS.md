@@ -14,6 +14,10 @@ One page per engine, with the settings to look at and a recommendation for each:
 [engines/mongodb-community-8.0.38.md](engines/mongodb-community-8.0.38.md) and
 [engines/percona-server-mongodb-8.0.38-16.md](engines/percona-server-mongodb-8.0.38-16.md).
 
+The workload types are defined in [README.md](README.md) ("The five workload
+types tested"); [TUNING-BY-WORKLOAD.md](TUNING-BY-WORKLOAD.md) maps each
+setting to its workload type.
+
 ## Where the defaults come from
 
 Three sources, all for the two builds on the test host:

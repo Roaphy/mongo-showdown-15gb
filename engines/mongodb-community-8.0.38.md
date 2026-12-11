@@ -16,6 +16,9 @@ Rules for this page:
 
 Marks: **bold** = the best value in that row.
 
+The workload types are defined in [README.md](../README.md) ("The five workload
+types tested").
+
 ## What this build did under load
 
 16 workers, 60 s per scenario, default `mongod.conf` plus `replSetName`.
