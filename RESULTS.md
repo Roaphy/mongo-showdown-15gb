@@ -58,7 +58,6 @@ setting in `PARAMETERS.md` with a measured effect.
 | log | 0.4 (7) | 0.5 (9) | 0.5 (6) |
 | analytics | 0.2 (6) | 0.2 (8) | 0.1 (3) |
 | mixed | 0.3 (7) | 0.3 (3) | 0.3 (7) |
-| **all** | **0.7 (35)** | **1.5 (28)** | **0.6** |
 
 Every error is a client timeout (`context deadline exceeded`) when one operation
 passes the 120 s limit. The server keeps working after the client gives up.
@@ -72,7 +71,7 @@ best engine reached here?
 
 | Metric | Target: best measured on this host | Percona 8.0.38-16 | MongoDB 8.0.38 | Status |
 |---|---|---:|---:|---|
-| Throughput, whole run, 16 workers | at least 1.5 ops/s | **1.5** | 0.7 | only Percona reaches it |
+| Throughput, ticket scenario, 16 workers | at least 7.5 ops/s | **7.5** | 1.9 | only Percona reaches it |
 | p95 of a point write | at most 18 ms | **18** (`ticket_comment` 21 ms) | 48 ms | only Percona reaches it |
 | p95 of the ticket report | at most 54,331 ms | **54,331** | over the 120,000 ms client cap | only Percona reaches it |
 | Error rate, whole run | at most 3.0% | **3.0%** (28 of 935) | 7.0% (35 of 501) | only Percona reaches it |
@@ -363,8 +362,8 @@ indexes cannot cover.
 
 ## Totals
 
-| engine | ops | ops/s | errors |
-|---|---:|---:|---:|
-| mongodb-community | 501 | 0.7 | 35 |
-| percona-mongodb | 935 | 1.5 | 28 |
-| percona-mongodb-cache1g | 578 | 0.9 | 34 |
+| engine | ops | errors |
+|---|---:|---:|
+| mongodb-community | 501 | 35 |
+| percona-mongodb | 935 | 28 |
+| percona-mongodb-cache1g | 578 | 34 |

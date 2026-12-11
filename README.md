@@ -29,7 +29,6 @@ Both engines ran with their own default settings. 16 workers, 60 s per scenario.
 | log | 0.4 ops/s | 0.5 ops/s |
 | analytics | 0.2 ops/s | 0.2 ops/s |
 | mixed | 0.3 ops/s | 0.3 ops/s |
-| **all five** | **0.7 ops/s, 35 timeouts** | **1.5 ops/s, 28 timeouts** |
 
 A timeout means the operation ran longer than the 120 s client limit. The server
 keeps working after the client gives up, so a timeout is a report that is too
