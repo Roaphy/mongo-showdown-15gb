@@ -68,7 +68,11 @@ can finish", not "how many users this server can serve".
 | Load | generated in 11 min, imported in 65-70 min, indexes in 25 min, per engine |
 | Run | 16 workers, 60 s per scenario, 5 scenarios, one fresh load and one reboot per engine |
 
-The five workload types tested (the data is 55.6M documents, 15.9 GB):
+### The five workload types tested
+
+One "operation" is not the same amount of work in each row. Compare a row across
+the two engines. Do not compare one row with another row. The numbers are in
+section 1 of this page.
 
 | Workload type | Example systems for this workload (scenario in this repo) | What to measure (pass/fail) | Key parameters to test & tune (MongoDB) |
 |---|---|---|---|
